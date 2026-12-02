@@ -32,7 +32,7 @@
       height: 100dvh;
       max-width: 1320px;
       margin: 0 auto;
-      padding: 8px 12px 6px;
+      padding: 8px 10px 6px;
       gap: 6px;
     }
 
@@ -43,12 +43,12 @@
       flex: 1;
       min-height: 0;
       min-width: 0;
-      gap: 10px;
+      gap: 8px;
     }
 
-    /* Left Panel: 37 Bopomofo Symbols (62%) */
+    /* Left Panel: 37 Bopomofo Symbols */
     .keyboard-panel {
-      flex: 0 0 62%;
+      flex: 0 0 61%;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -58,7 +58,7 @@
 
     .group-card {
       border-radius: 12px;
-      padding: 6px 8px;
+      padding: 6px 7px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -94,7 +94,7 @@
       justify-content: space-between;
       font-size: clamp(10px, 1.2vw, 12px);
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       padding: 0 2px;
       white-space: nowrap;
       overflow: hidden;
@@ -106,7 +106,7 @@
 
     .key-grid {
       display: grid;
-      gap: clamp(3px, 0.6vw, 6px);
+      gap: clamp(3px, 0.55vw, 6px);
       flex: 1;
       min-height: 0;
       min-width: 0;
@@ -198,10 +198,11 @@
       border-radius: 14px;
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      padding: 10px 12px;
-      gap: 10px;
+      padding: 8px 10px;
+      gap: 8px;
       min-height: 0;
       min-width: 0;
+      overflow: hidden;
     }
 
     .stage-header {
@@ -210,30 +211,47 @@
       justify-content: space-between;
       gap: 6px;
       flex-wrap: wrap;
+      width: 100%;
     }
 
     .stage-title {
-      font-size: clamp(11px, 1.3vw, 13px);
+      font-size: clamp(10px, 1.2vw, 13px);
       font-weight: 800;
       color: #64748b;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    @media (max-width: 680px) {
+      .stage-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+      .header-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
     }
 
     /* Pinyin Toggle Switch (Default OFF) */
     .pinyin-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #475569;
+      flex-shrink: 0;
     }
 
     .pinyin-toggle input {
@@ -245,19 +263,20 @@
 
     .toggle-track {
       position: relative;
-      width: 34px;
-      height: 18px;
+      width: 30px;
+      height: 16px;
       background: #cbd5e1;
       border-radius: 999px;
       transition: background-color 0.15s ease;
+      flex-shrink: 0;
     }
 
     .toggle-thumb {
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       background: #ffffff;
       border-radius: 50%;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -269,7 +288,7 @@
     }
 
     .pinyin-toggle input:checked + .toggle-track .toggle-thumb {
-      transform: translateX(16px);
+      transform: translateX(14px);
     }
 
     .clear-btn {
@@ -277,10 +296,12 @@
       background: #f8fafc;
       color: #475569;
       border-radius: 7px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 3px 8px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.12s ease;
     }
 
@@ -292,6 +313,7 @@
     .blend-display {
       flex: 1;
       min-height: 0;
+      width: 100%;
       background: #f8fafc;
       border: 2px dashed #cbd5e1;
       border-radius: 12px;
@@ -299,7 +321,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 6px;
       position: relative;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
@@ -326,7 +348,7 @@
     }
 
     .slot-char {
-      font-size: clamp(38px, 7vh, 72px);
+      font-size: clamp(36px, 6.8vh, 70px);
       font-weight: 800;
       min-height: 1.06em;
       display: flex;
@@ -339,48 +361,50 @@
     .slot-final { color: #16a34a; }
 
     .pinyin-readout {
-      margin-top: 8px;
-      padding: 3px 12px;
+      margin-top: 6px;
+      padding: 2px 10px;
       border-radius: 999px;
       background: rgba(79, 70, 229, 0.12);
       color: #3730a3;
-      font-size: clamp(16px, 2.4vh, 22px);
+      font-size: clamp(14px, 2.2vh, 20px);
       font-weight: 800;
       letter-spacing: 0.04em;
     }
 
     .placeholder-hint {
       position: absolute;
-      font-size: clamp(12px, 1.4vw, 14px);
+      font-size: clamp(11px, 1.3vw, 14px);
       color: #94a3b8;
       font-weight: 600;
       text-align: center;
-      padding: 0 12px;
-      line-height: 1.4;
+      padding: 0 8px;
+      line-height: 1.35;
     }
 
     .status-badge {
-      margin-top: 8px;
-      font-size: clamp(11px, 1.2vw, 12px);
+      margin-top: 6px;
+      font-size: clamp(10px, 1.15vw, 12px);
       font-weight: 600;
       color: #64748b;
       text-align: center;
+      line-height: 1.3;
+      padding: 0 4px;
       min-height: 16px;
     }
 
     .listen-btn {
       width: 100%;
-      padding: clamp(11px, 1.8vh, 16px) 14px;
+      padding: clamp(10px, 1.6vh, 15px) 10px;
       border: none;
       border-radius: 12px;
-      font-size: clamp(15px, 1.8vw, 18px);
+      font-size: clamp(14px, 1.7vw, 18px);
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
       background: #4f46e5;
       color: #ffffff;
@@ -425,7 +449,7 @@
 <body>
   <div class="app-shell">
     <div class="main-workspace">
-      <!-- Left: 37 Bopomofo Symbols (62%) -->
+      <!-- Left: 37 Bopomofo Symbols -->
       <div class="keyboard-panel">
         <div class="group-card group-initials">
           <div class="group-header">
@@ -500,7 +524,6 @@
       'ㄡ', 'ㄢ', 'ㄣ', 'ㄤ', 'ㄥ', 'ㄦ'
     ];
 
-    // 37 Single Symbol Audio Filenames inside audio/ (without extension)
     const SINGLE_SLUG = {
       'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f',
       'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l',
@@ -514,91 +537,6 @@
       'ㄢ': 'an', 'ㄣ': 'en', 'ㄤ': 'ang', 'ㄥ': 'eng', 'ㄦ': 'er'
     };
 
-    // Sample Mandarin characters for browser zh-TW TTS fallback when local audio files are unavailable
-    const TTS_SAMPLE_CHAR = {
-      'ㄅ': '玻', 'ㄆ': '坡', 'ㄇ': '摸', 'ㄈ': '佛',
-      'ㄉ': '得', 'ㄊ': '特', 'ㄋ': '訥', 'ㄌ': '勒',
-      'ㄍ': '哥', 'ㄎ': '科', 'ㄏ': '喝',
-      'ㄐ': '基', 'ㄑ': '欺', 'ㄒ': '希',
-      'ㄓ': '知', 'ㄔ': '吃', 'ㄕ': '詩', 'ㄖ': '日',
-      'ㄗ': '資', 'ㄘ': '雌', 'ㄙ': '思',
-      'ㄧ': '衣', 'ㄨ': '烏', 'ㄩ': '迂',
-      'ㄚ': '啊', 'ㄛ': '喔', 'ㄜ': '鵝', 'ㄝ': '欸',
-      'ㄞ': '哀', 'ㄟ': '誒', 'ㄠ': '熬', 'ㄡ': '歐',
-      'ㄢ': '安', 'ㄣ': '恩', 'ㄤ': '昂', 'ㄥ': '鞥', 'ㄦ': '兒',
-      'ya': '丫', 'yai': '崖', 'yao': '腰', 'yo': '唷', 'ye': '耶',
-      'you': '優', 'yan': '煙', 'yin': '因', 'yang': '央', 'ying': '英',
-      'wa': '蛙', 'wai': '歪', 'wo': '窩', 'wei': '威',
-      'wan': '彎', 'wen': '溫', 'wang': '汪', 'weng': '翁',
-      'yue': '約', 'yuan': '冤', 'yun': '暈', 'yong': '雍',
-      'ba': '八', 'bi': '逼', 'bu': '不', 'bai': '掰', 'bao': '包', 'biao': '標',
-      'bo': '波', 'bie': '憋', 'bei': '杯', 'ban': '班', 'bian': '邊', 'ben': '奔',
-      'bin': '賓', 'bang': '幫', 'beng': '崩', 'bing': '兵',
-      'pa': '趴', 'pi': '批', 'pu': '撲', 'pai': '拍', 'pao': '拋', 'piao': '飄',
-      'po': '坡', 'pie': '撇', 'pou': '剖', 'pei': '胚', 'pan': '潘', 'pian': '偏',
-      'pen': '噴', 'pin': '拼', 'pang': '滂', 'peng': '烹', 'ping': '乒',
-      'ma': '媽', 'mi': '咪', 'mu': '模', 'mai': '埋', 'mao': '貓', 'miao': '喵',
-      'mo': '摸', 'me': '麼', 'mie': '咩', 'mou': '哞', 'miu': '謬', 'mei': '眉',
-      'man': '蠻', 'mian': '棉', 'men': '門', 'min': '民', 'mang': '忙', 'meng': '蒙', 'ming': '明',
-      'fa': '發', 'fu': '夫', 'fo': '佛', 'fou': '否', 'fei': '飛', 'fan': '翻',
-      'fen': '分', 'fang': '方', 'feng': '風',
-      'da': '搭', 'di': '低', 'du': '都', 'dai': '呆', 'dao': '刀', 'diao': '雕',
-      'de': '的', 'duo': '多', 'die': '爹', 'dou': '兜', 'diu': '丟', 'dei': '得',
-      'dui': '堆', 'dan': '單', 'dian': '顛', 'duan': '端', 'dun': '蹲', 'dang': '當',
-      'deng': '登', 'ding': '丁', 'dong': '東',
-      'ta': '他', 'ti': '梯', 'tu': '禿', 'tai': '胎', 'tao': '滔', 'tiao': '挑',
-      'te': '特', 'tuo': '拖', 'tie': '貼', 'tou': '偷', 'tui': '推', 'tan': '灘',
-      'tian': '天', 'tuan': '湍', 'tun': '吞', 'tang': '湯', 'teng': '疼', 'ting': '廳', 'tong': '通',
-      'na': '拿', 'ni': '泥', 'nu': '奴', 'nv': '女', 'nai': '乃', 'nao': '腦', 'niao': '鳥',
-      'ne': '呢', 'nuo': '挪', 'nie': '捏', 'nve': '虐', 'nou': '耨', 'niu': '牛', 'nei': '內',
-      'nan': '難', 'nian': '年', 'nuan': '暖', 'nen': '嫩', 'nin': '您', 'nang': '囊',
-      'niang': '娘', 'neng': '能', 'ning': '寧', 'nong': '農',
-      'la': '拉', 'li': '狸', 'lu': '嚕', 'lv': '驢', 'lia': '倆', 'lai': '來', 'lao': '撈',
-      'liao': '撩', 'lo': '囉', 'le': '了', 'luo': '羅', 'lie': '列', 'lve': '略', 'lou': '摟',
-      'liu': '溜', 'lei': '雷', 'lan': '藍', 'lian': '連', 'luan': '攣', 'lvan': '攣',
-      'lin': '林', 'lun': '倫', 'lang': '狼', 'liang': '良', 'leng': '冷', 'ling': '零', 'long': '龍',
-      'ga': '咖', 'gu': '姑', 'gua': '瓜', 'gai': '該', 'guai': '乖', 'gao': '高',
-      'ge': '哥', 'guo': '鍋', 'gou': '勾', 'gei': '給', 'gui': '規', 'gan': '干',
-      'guan': '關', 'gen': '根', 'gun': '滾', 'gang': '剛', 'guang': '光', 'geng': '耕', 'gong': '工',
-      'ka': '咖', 'ku': '哭', 'kua': '誇', 'kai': '開', 'kuai': '快', 'kao': '尻',
-      'ke': '科', 'kuo': '擴', 'kou': '摳', 'kui': '虧', 'kan': '刊', 'kuan': '寬',
-      'ken': '肯', 'kun': '昆', 'kang': '康', 'kuang': '筐', 'keng': '坑', 'kong': '空',
-      'ha': '哈', 'hu': '呼', 'hua': '花', 'hai': '嗨', 'huai': '懷', 'hao': '蒿',
-      'he': '喝', 'huo': '豁', 'hou': '齁', 'hei': '黑', 'hui': '灰', 'han': '酣',
-      'huan': '歡', 'hen': '痕', 'hun': '昏', 'hang': '夯', 'huang': '荒', 'heng': '亨', 'hong': '轟',
-      'ji': '機', 'jia': '家', 'jiao': '交', 'jie': '階', 'jiu': '揪', 'jian': '堅',
-      'jin': '金', 'jiang': '江', 'jing': '京', 'ju': '居', 'jue': '撅', 'juan': '捐',
-      'jun': '軍', 'jiong': '窘',
-      'qi': '七', 'qia': '掐', 'qiao': '敲', 'qie': '切', 'qiu': '秋', 'qian': '千',
-      'qin': '親', 'qiang': '槍', 'qing': '青', 'qu': '區', 'que': '缺', 'quan': '圈',
-      'qun': '群', 'qiong': '窮',
-      'xi': '西', 'xia': '瞎', 'xiao': '消', 'xie': '些', 'xiu': '修', 'xian': '先',
-      'xin': '心', 'xiang': '香', 'xing': '星', 'xu': '虛', 'xue': '靴', 'xuan': '宣',
-      'xun': '勳', 'xiong': '兄',
-      'zha': '渣', 'zhu': '豬', 'zhua': '抓', 'zhai': '齋', 'zhuai': '拽', 'zhao': '招',
-      'zhe': '遮', 'zhuo': '桌', 'zhou': '周', 'zhei': '這', 'zhui': '追', 'zhan': '沾',
-      'zhuan': '專', 'zhen': '真', 'zhun': '諄', 'zhang': '張', 'zhuang': '裝', 'zheng': '爭', 'zhong': '中',
-      'cha': '插', 'chu': '初', 'chua': '欻', 'chai': '拆', 'chuai': '揣', 'chao': '超',
-      'che': '車', 'chuo': '戳', 'chou': '抽', 'chui': '吹', 'chan': '攙', 'chuan': '穿',
-      'chen': '琛', 'chun': '春', 'chang': '昌', 'chuang': '窗', 'cheng': '稱', 'chong': '充',
-      'sha': '沙', 'shu': '書', 'shua': '刷', 'shai': '篩', 'shuai': '摔', 'shao': '燒',
-      'she': '奢', 'shuo': '說', 'shou': '收', 'shei': '誰', 'shui': '水', 'shan': '山',
-      'shuan': '拴', 'shen': '身', 'shun': '順', 'shang': '商', 'shuang': '雙', 'sheng': '生',
-      'ru': '如', 'rao': '饒', 're': '熱', 'ruo': '若', 'rou': '柔', 'rui': '瑞',
-      'ran': '然', 'ruan': '軟', 'ren': '人', 'run': '潤', 'rang': '讓', 'reng': '扔', 'rong': '容',
-      'za': '扎', 'zu': '租', 'zai': '災', 'zao': '遭', 'ze': '則', 'zuo': '作',
-      'zou': '鄒', 'zei': '賊', 'zui': '嘴', 'zan': '簪', 'zuan': '鑽', 'zen': '怎',
-      'zun': '尊', 'zang': '髒', 'zeng': '增', 'zong': '宗',
-      'ca': '擦', 'cu': '粗', 'cai': '猜', 'cao': '操', 'ce': '策', 'cuo': '搓',
-      'cou': '湊', 'cui': '催', 'can': '餐', 'cuan': '竄', 'cen': '參', 'cun': '村',
-      'cang': '倉', 'ceng': '層', 'cong': '聰',
-      'sa': '撒', 'su': '蘇', 'sai': '腮', 'sao': '騷', 'se': '色', 'suo': '縮',
-      'sou': '搜', 'sui': '雖', 'san': '三', 'suan': '酸', 'sen': '森', 'sun': '孫',
-      'sang': '桑', 'seng': '僧', 'song': '松'
-    };
-
-    // Complete 422-item Curriculum Whitelist (37 single symbols + 385 blended syllables)
-    // Strictly matches curriculum: includes ㄧㄞ (yai), excludes ㄉㄧㄚ and ㄎㄟ
     const BLENDED_LIST = [
       // Zero-initial blends (22)
       ['', 'ㄧ', 'ㄚ', 'ya'], ['', 'ㄧ', 'ㄞ', 'yai'], ['', 'ㄧ', 'ㄠ', 'yao'],
@@ -810,16 +748,15 @@
       }
     }
 
-    function speakFallback(sampleKey) {
+    function speakFallback(zhuyinText) {
       if (!('speechSynthesis' in window)) return;
-      const textToSpeak = TTS_SAMPLE_CHAR[sampleKey] || sampleKey;
-      const utter = new SpeechSynthesisUtterance(textToSpeak);
+      const utter = new SpeechSynthesisUtterance(zhuyinText);
       utter.lang = 'zh-TW';
       utter.rate = 0.85;
       window.speechSynthesis.speak(utter);
     }
 
-    function playFromAudioFolder(slug, fallbackSampleKey) {
+    function playFromAudioFolder(slug, fallbackZhuyin) {
       stopAudio();
       const candidates = [`audio/${slug}.wav`, `audio/${slug}.mp3`];
       let idx = 0;
@@ -829,7 +766,7 @@
       const tryNext = () => {
         if (currentAudio !== audio) return;
         if (idx >= candidates.length) {
-          speakFallback(fallbackSampleKey);
+          speakFallback(fallbackZhuyin);
           return;
         }
         audio.src = candidates[idx++];
@@ -838,7 +775,7 @@
         if (promise && typeof promise.catch === 'function') {
           promise.catch((err) => {
             if (err && err.name === 'NotAllowedError') {
-              speakFallback(fallbackSampleKey);
+              speakFallback(fallbackZhuyin);
             }
           });
         }
@@ -852,6 +789,10 @@
       return `${state.initial}|${state.medial}|${state.final}`;
     }
 
+    function getCurrentZhuyin() {
+      return `${state.initial}${state.medial}${state.final}`;
+    }
+
     function formatDisplayPinyin(key, slug) {
       if (!slug) return '';
       if (key === '||ㄜ') return 'e';
@@ -861,10 +802,8 @@
     }
 
     function handleSymbolClick(type, symbol) {
-      // Play ONLY the clicked single symbol's sound
       playFromAudioFolder(SINGLE_SLUG[symbol], symbol);
 
-      // Automatically reset completed blend when user taps any key on the left
       if (state.completed) {
         state.initial = '';
         state.medial = '';
@@ -1034,9 +973,7 @@
       const key = getCurrentKey();
       const slug = VALID_MAP.get(key);
       if (!slug) return;
-      const singleChar = [state.initial, state.medial, state.final].filter(Boolean);
-      const fallbackKey = singleChar.length === 1 ? singleChar[0] : slug;
-      playFromAudioFolder(slug, fallbackKey);
+      playFromAudioFolder(slug, getCurrentZhuyin());
       state.completed = true;
       render();
     });
