@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DONG ZHUYIN — Practice</title>
+  <style>
+    /* Global reset and crisp typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Header & Status Bar */
+    .header-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Progress + Hearts Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .hearts-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .heart-item {
+      display: inline-block;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .heart-item.lost {
+      opacity: 0.45;
+      transform: scale(0.88);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: #4f46e5;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Pinyin Toggle Switch (Default OFF) */
+    .pinyin-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .pinyin-switch-label input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .pinyin-switch-label input:checked + .switch-track {
+      background: #4f46e5;
+    }
+
+    .pinyin-switch-label input:checked + .switch-track .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    /* Cumulative Unit Selector Chips */
+    .unit-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .unit-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .unit-chip:hover {
+      border-color: #818cf8;
+      background: #eef2ff;
+    }
+
+    .unit-chip:active {
+      transform: scale(0.97);
+    }
+
+    /* Solid purple highlight for cumulative selected units */
+    .unit-chip.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Mode Selector Tabs */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .mode-btn:hover {
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .mode-btn.active {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #3730a3;
+    }
+
+    /* Main Quiz Area */
+    .quiz-card {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .prompt-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .scope-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+
+    .play-sound-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .play-sound-btn:hover {
+      background: #4338ca;
+    }
+
+    .play-sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Vertical Color-Coded Bopomofo */
+    .v-zhuyin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.06;
+    }
+
+    .sym-initial { color: #ea580c; }
+    .sym-medial  { color: #0284c7; }
+    .sym-final   { color: #16a34a; }
+
+    /* Mode 1: Listening Choice (4 cards) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 185px;
+    }
+
+    @media (max-width: 640px) {
+      .choice-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .choice-card {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .choice-card:active {
+      transform: scale(0.97);
+    }
+
+    .choice-card .v-zhuyin {
+      font-size: clamp(36px, 5.8vw, 56px);
+      font-weight: 800;
+    }
+
+    .pinyin-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: #3730a3;
+      background: rgba(79, 70, 229, 0.1);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .choice-card.correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .choice-card.wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+      opacity: 0.85;
+    }
+
+    .choice-card.dimmed {
+      opacity: 0.45;
+    }
+
+    /* Mode 2: Listen & Build */
+    .build-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+      min-height: 270px;
+    }
+
+    @media (max-width: 740px) {
+      .build-container {
+        flex-direction: column;
+      }
+    }
+
+    .keypad-panel {
+      flex: 0 0 62%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .key-group {
+      border-radius: 12px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .group-init { background: #fff7ed; border: 1px solid #fed7aa; }
+    .group-med  { background: #f0f9ff; border: 1px solid #bae6fd; }
+    .group-fin  { background: #f0fdf4; border: 1px solid #bbf7d0; }
+
+    .group-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding-left: 2px;
+    }
+
+    .group-init .group-label { color: #c2410c; }
+    .group-med .group-label  { color: #0369a1; }
+    .group-fin .group-label  { color: #15803d; }
+
+    .grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .sym-key {
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: clamp(15px, 2.1vw, 21px);
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+      transition: transform 0.06s ease, background-color 0.1s ease;
+    }
+
+    .sym-key:active {
+      transform: scale(0.94);
+    }
+
+    .group-init .sym-key.selected { background: #ea580c; color: #ffffff; border-color: #c2410c; }
+    .group-med .sym-key.selected  { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .group-fin .sym-key.selected  { background: #16a34a; color: #ffffff; border-color: #15803d; }
+
+    .assembly-stage {
+      flex: 1;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .assembly-stage.correct {
+      border-style: solid;
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .assembly-stage.wrong {
+      border-style: solid;
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .assembly-display {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 110px;
+    }
+
+    .assembly-display .v-zhuyin {
+      font-size: clamp(38px, 5.8vw, 58px);
+      font-weight: 800;
+    }
+
+    .assembly-actions {
+      display: flex;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .btn-clear {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-check {
+      flex: 2;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-check:hover:not(:disabled) {
+      background: #4338ca;
+    }
+
+    .btn-check:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Feedback & Next Bar */
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      min-height: 48px;
+    }
+
+    .feedback-message {
+      font-size: 14px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .feedback-message.ok { color: #059669; }
+    .feedback-message.err { color: #dc2626; }
+
+    .next-question-btn {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    .next-question-btn:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .next-question-btn:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Screenshot-Ready Completion & Game Over Certificate */
+    .certificate-card {
+      flex: 1;
+      background: linear-gradient(155deg, #ffffff 0%, #eef2ff 100%);
+      border: 3px solid #4f46e5;
+      border-radius: 20px;
+      padding: 26px 20px;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.16);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .certificate-card.gameover {
+      background: linear-gradient(155deg, #ffffff 0%, #fef2f2 100%);
+      border-color: #ef4444;
+      box-shadow: 0 12px 30px rgba(239, 68, 68, 0.14);
+    }
+
+    .cert-pill {
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .certificate-card.gameover .cert-pill {
+      background: #ef4444;
+    }
+
+    .cert-trophy {
+      font-size: 56px;
+      line-height: 1;
+    }
+
+    .cert-heading {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .cert-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .cert-stats {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .stat-line:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .stat-key {
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .stat-val {
+      font-weight: 800;
+      color: #0f172a;
+      text-align: right;
+    }
+
+    .play-again-btn {
+      margin-top: 4px;
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .play-again-btn:hover {
+      background: #4338ca;
+    }
+
+    .play-again-btn:active {
+      transform: scale(0.97);
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      padding-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header, Progress, Hearts & Cumulative Unit Selector -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand-block">
+          <h1 class="brand-title">DONG ZHUYIN</h1>
+          <span class="brand-subtitle">Practice</span>
+        </div>
+
+        <div class="status-controls">
+          <div class="status-pill">
+            <span id="question-counter">Question 1 / 12</span>
+            <span>|</span>
+            <span class="hearts-group" id="hearts-group" aria-label="Lives remaining"></span>
+          </div>
+
+          <label class="pinyin-switch-label" title="Toggle Hanyu Pinyin display">
+            <span>Pinyin</span>
+            <input type="checkbox" id="pinyin-switch" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+
+          <button type="button" class="unit-chip" id="unit-list-btn" style="border-radius: 10px;">Unit List</button>
+        </div>
+      </div>
+
+      <!-- 12-Question Progress Bar -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <!-- Direct Cumulative Unit Selector Chips -->
+      <div class="unit-chip-bar" id="unit-chip-bar"></div>
+    </header>
+
+    <!-- Collapsible Unit List Reference Drawer -->
+    <section class="header-card" id="unit-drawer" style="display:none;">
+      <div class="header-top">
+        <span class="scope-label" id="drawer-heading" style="color:#0f172a; font-size:13px;">Unit 1 Reference (Tap any card to hear)</span>
+        <button type="button" class="unit-chip" id="close-drawer-btn">Close</button>
+      </div>
+      <div id="drawer-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(68px, 1fr)); gap:8px; max-height:220px; overflow-y:auto; padding:2px;"></div>
+    </section>
+
+    <!-- Mode Switcher -->
+    <div class="mode-bar">
+      <button type="button" class="mode-btn active" id="tab-choice">Listening Choice</button>
+      <button type="button" class="mode-btn" id="tab-build">Listen &amp; Build</button>
+    </div>
+
+    <!-- Active Quiz Card -->
+    <main class="quiz-card" id="quiz-card">
+      <div class="prompt-section">
+        <div class="scope-label" id="scope-label">Scope: Unit 1 (4 items)</div>
+        <button type="button" class="play-sound-btn" id="play-sound-btn">Play Sound</button>
+      </div>
+
+      <!-- Mode 1: 4-Card Multiple Choice -->
+      <div class="choice-grid" id="choice-view"></div>
+
+      <!-- Mode 2: Listen & Build 37-Key Assembly -->
+      <div class="build-container" id="build-view" style="display:none;">
+        <div class="keypad-panel">
+          <div class="key-group group-init">
+            <div class="group-label">Initials (21)</div>
+            <div class="grid-7" id="pad-initials"></div>
+          </div>
+          <div class="key-group group-med">
+            <div class="group-label">Medials (3)</div>
+            <div class="grid-3" id="pad-medials"></div>
+          </div>
+          <div class="key-group group-fin">
+            <div class="group-label">Finals (13)</div>
+            <div class="grid-7" id="pad-finals"></div>
+          </div>
+        </div>
+
+        <div class="assembly-stage" id="assembly-stage">
+          <div class="scope-label">Tap symbols to build the sound</div>
+          <div class="assembly-display" id="assembly-display"></div>
+          <div class="assembly-actions">
+            <button type="button" class="btn-clear" id="btn-clear">Clear</button>
+            <button type="button" class="btn-check" id="btn-check" disabled>Check Answer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback & Next Question -->
+      <div class="feedback-bar">
+        <div class="feedback-message" id="feedback-message">Tap Play Sound when you are ready.</div>
+        <button type="button" class="next-question-btn" id="next-question-btn" disabled>Next Question</button>
+      </div>
+    </main>
+
+    <!-- Screenshot-Ready Completion / Game Over Certificate -->
+    <section class="certificate-card" id="certificate-card">
+      <div class="cert-pill" id="cert-pill">DONG ZHUYIN</div>
+      <div class="cert-trophy" id="cert-trophy">🏆</div>
+      <h2 class="cert-heading" id="cert-heading">DONG ZHUYIN — Mission Complete!</h2>
+      <p class="cert-sub" id="cert-sub">Screenshot this card to share your progress with your teacher.</p>
+      <div class="cert-stats" id="cert-stats"></div>
+      <button type="button" class="play-again-btn" id="play-again-btn">Play Again</button>
+    </section>
+
+    <footer class="app-footer">DONGWEIXIN@2026</footer>
+  </div>
+
+  <script>
+    // 37 Standard Bopomofo Symbols (21 Initials, 3 Medials, 13 Finals)
+    const INITIALS = [
+      "ㄅ", "ㄆ", "ㄇ", "ㄈ", "ㄉ", "ㄊ", "ㄋ",
+      "ㄌ", "ㄍ", "ㄎ", "ㄏ", "ㄐ", "ㄑ", "ㄒ",
+      "ㄓ", "ㄔ", "ㄕ", "ㄖ", "ㄗ", "ㄘ", "ㄙ"
+    ];
+    const MEDIALS = ["ㄧ", "ㄨ", "ㄩ"];
+    const FINALS = [
+      "ㄚ", "ㄛ", "ㄜ", "ㄝ", "ㄞ", "ㄟ", "ㄠ",
+      "ㄡ", "ㄢ", "ㄣ", "ㄤ", "ㄥ", "ㄦ"
+    ];
+
+    // Exact audio filename mapping for single symbols (without .wav extension)
+    const SINGLE_AUDIO_SLUG = {
+      "ㄅ": "b", "ㄆ": "p", "ㄇ": "m", "ㄈ": "f",
+      "ㄉ": "d", "ㄊ": "t", "ㄋ": "n", "ㄌ": "l",
+      "ㄍ": "g", "ㄎ": "k", "ㄏ": "h",
+      "ㄐ": "j", "ㄑ": "q", "ㄒ": "x",
+      "ㄓ": "zhi", "ㄔ": "chi", "ㄕ": "shi", "ㄖ": "ri",
+      "ㄗ": "zi", "ㄘ": "ci", "ㄙ": "si",
+      "ㄧ": "yi", "ㄨ": "wu", "ㄩ": "yu",
+      "ㄚ": "a", "ㄛ": "o", "ㄜ": "ee", "ㄝ": "e",
+      "ㄞ": "ai", "ㄟ": "ei", "ㄠ": "ao", "ㄡ": "ou",
+      "ㄢ": "an", "ㄣ": "en", "ㄤ": "ang", "ㄥ": "eng", "ㄦ": "er"
+    };
+
+    // Mandarin sample characters for browser zh-TW TTS fallback
+    const TTS_CHAR = {
+      "ㄅ": "玻", "ㄆ": "坡", "ㄇ": "摸", "ㄈ": "佛",
+      "ㄉ": "得", "ㄊ": "特", "ㄋ": "訥", "ㄌ": "勒",
+      "ㄍ": "哥", "ㄎ": "科", "ㄏ": "喝",
+      "ㄐ": "基", "ㄑ": "欺", "ㄒ": "希",
+      "ㄓ": "知", "ㄔ": "吃", "ㄕ": "詩", "ㄖ": "日",
+      "ㄗ": "資", "ㄘ": "雌", "ㄙ": "思",
+      "ㄧ": "衣", "ㄨ": "烏", "ㄩ": "迂",
+      "ㄚ": "啊", "ㄛ": "喔", "ㄜ": "鵝", "ㄝ": "欸",
+      "ㄞ": "哀", "ㄟ": "誒", "ㄠ": "熬", "ㄡ": "歐",
+      "ㄢ": "安", "ㄣ": "恩", "ㄤ": "昂", "ㄥ": "鞥", "ㄦ": "兒",
+      "ya": "丫", "yai": "崖", "yao": "腰", "yo": "唷", "ye": "耶",
+      "you": "優", "yan": "煙", "yin": "因", "yang": "央", "ying": "英",
+      "wa": "蛙", "wai": "歪", "wo": "窩", "wei": "威",
+      "wan": "彎", "wen": "溫", "wang": "汪", "weng": "翁",
+      "yue": "約", "yuan": "冤", "yun": "暈", "yong": "雍",
+      "ba": "八", "bi": "逼", "bu": "不", "bai": "掰", "bao": "包", "biao": "標",
+      "bo": "波", "bie": "憋", "bei": "杯", "ban": "班", "bian": "邊", "ben": "奔",
+      "bin": "賓", "bang": "幫", "beng": "崩", "bing": "兵",
+      "pa": "趴", "pi": "批", "pu": "撲", "pai": "拍", "pao": "拋", "piao": "飄",
+      "po": "坡", "pie": "撇", "pou": "剖", "pei": "胚", "pan": "潘", "pian": "偏",
+      "pen": "噴", "pin": "拼", "pang": "滂", "peng": "烹", "ping": "乒",
+      "ma": "媽", "mi": "咪", "mu": "模", "mai": "埋", "mao": "貓", "miao": "喵",
+      "mo": "摸", "me": "麼", "mie": "咩", "mou": "哞", "miu": "謬", "mei": "眉",
+      "man": "蠻", "mian": "棉", "men": "門", "min": "民", "mang": "忙", "meng": "蒙", "ming": "明",
+      "fa": "發", "fu": "夫", "fo": "佛", "fou": "否", "fei": "飛", "fan": "翻",
+      "fen": "分", "fang": "方", "feng": "風",
+      "da": "搭", "di": "低", "du": "都", "dai": "呆", "dao": "刀", "diao": "雕",
+      "de": "的", "duo": "多", "die": "爹", "dou": "兜", "diu": "丟", "dei": "得",
+      "dui": "堆", "dan": "單", "dian": "顛", "duan": "端", "dun": "蹲", "dang": "當",
+      "deng": "登", "ding": "丁", "dong": "東",
+      "ta": "他", "ti": "梯", "tu": "禿", "tai": "胎", "tao": "滔", "tiao": "挑",
+      "te": "特", "tuo": "拖", "tie": "貼", "tou": "偷", "tui": "推", "tan": "灘",
+      "tian": "天", "tuan": "湍", "tun": "吞", "tang": "湯", "teng": "疼", "ting": "廳", "tong": "通",
+      "na": "拿", "ni": "泥", "nu": "奴", "nv": "女", "nai": "乃", "nao": "腦", "niao": "鳥",
+      "ne": "呢", "nuo": "挪", "nie": "捏", "nve": "虐", "nou": "耨", "niu": "牛", "nei": "內",
+      "nan": "難", "nian": "年", "nuan": "暖", "nen": "嫩", "nin": "您", "nang": "囊",
+      "niang": "娘", "neng": "能", "ning": "寧", "nong": "農",
+      "la": "拉", "li": "狸", "lu": "嚕", "lv": "驢", "lia": "倆", "lai": "來", "lao": "撈",
+      "liao": "撩", "lo": "囉", "le": "了", "luo": "羅", "lie": "列", "lve": "略", "lou": "摟",
+      "liu": "溜", "lei": "雷", "lan": "藍", "lian": "連", "luan": "攣", "lvan": "攣",
+      "lin": "林", "lun": "倫", "lang": "狼", "liang": "良", "leng": "冷", "ling": "零", "long": "龍",
+      "ga": "咖", "gu": "姑", "gua": "瓜", "gai": "該", "guai": "乖", "gao": "高",
+      "ge": "哥", "guo": "鍋", "gou": "勾", "gei": "給", "gui": "規", "gan": "干",
+      "guan": "關", "gen": "根", "gun": "滾", "gang": "剛", "guang": "光", "geng": "耕", "gong": "工",
+      "ka": "咖", "ku": "哭", "kua": "誇", "kai": "開", "kuai": "快", "kao": "尻",
+      "ke": "科", "kuo": "擴", "kou": "摳", "kui": "虧", "kan": "刊", "kuan": "寬",
+      "ken": "肯", "kun": "昆", "kang": "康", "kuang": "筐", "keng": "坑", "kong": "空",
+      "ha": "哈", "hu": "呼", "hua": "花", "hai": "嗨", "huai": "懷", "hao": "蒿",
+      "he": "喝", "huo": "豁", "hou": "齁", "hei": "黑", "hui": "灰", "han": "酣",
+      "huan": "歡", "hen": "痕", "hun": "昏", "hang": "夯", "huang": "荒", "heng": "亨", "hong": "轟",
+      "ji": "機", "jia": "家", "jiao": "交", "jie": "階", "jiu": "揪", "jian": "堅",
+      "jin": "金", "jiang": "江", "jing": "京", "ju": "居", "jue": "撅", "juan": "捐",
+      "jun": "軍", "jiong": "窘",
+      "qi": "七", "qia": "掐", "qiao": "敲", "qie": "切", "qiu": "秋", "qian": "千",
+      "qin": "親", "qiang": "槍", "qing": "青", "qu": "區", "que": "缺", "quan": "圈",
+      "qun": "群", "qiong": "窮",
+      "xi": "西", "xia": "瞎", "xiao": "消", "xie": "些", "xiu": "修", "xian": "先",
+      "xin": "心", "xiang": "香", "xing": "星", "xu": "虛", "xue": "靴", "xuan": "宣",
+      "xun": "勳", "xiong": "兄",
+      "zha": "渣", "zhu": "豬", "zhua": "抓", "zhai": "齋", "zhuai": "拽", "zhao": "招",
+      "zhe": "遮", "zhuo": "桌", "zhou": "周", "zhei": "這", "zhui": "追", "zhan": "沾",
+      "zhuan": "專", "zhen": "真", "zhun": "諄", "zhang": "張", "zhuang": "裝", "zheng": "爭", "zhong": "中",
+      "cha": "插", "chu": "初", "chua": "欻", "chai": "拆", "chuai": "揣", "chao": "超",
+      "che": "車", "chuo": "戳", "chou": "抽", "chui": "吹", "chan": "攙", "chuan": "穿",
+      "chen": "琛", "chun": "春", "chang": "昌", "chuang": "窗", "cheng": "稱", "chong": "充",
+      "sha": "沙", "shu": "書", "shua": "刷", "shai": "篩", "shuai": "摔", "shao": "燒",
+      "she": "奢", "shuo": "說", "shou": "收", "shei": "誰", "shui": "水", "shan": "山",
+      "shuan": "拴", "shen": "身", "shun": "順", "shang": "商", "shuang": "雙", "sheng": "生",
+      "ru": "如", "rao": "饒", "re": "熱", "ruo": "若", "rou": "柔", "rui": "瑞",
+      "ran": "然", "ruan": "軟", "ren": "人", "run": "潤", "rang": "讓", "reng": "扔", "rong": "容",
+      "za": "扎", "zu": "租", "zai": "災", "zao": "遭", "ze": "則", "zuo": "作",
+      "zou": "鄒", "zei": "賊", "zui": "嘴", "zan": "簪", "zuan": "鑽", "zen": "怎",
+      "zun": "尊", "zang": "髒", "zeng": "增", "zong": "宗",
+      "ca": "擦", "cu": "粗", "cai": "猜", "cao": "操", "ce": "策", "cuo": "搓",
+      "cou": "湊", "cui": "催", "can": "餐", "cuan": "竄", "cen": "參", "cun": "村",
+      "cang": "倉", "ceng": "層", "cong": "聰",
+      "sa": "撒", "su": "蘇", "sai": "腮", "sao": "騷", "se": "色", "suo": "縮",
+      "sou": "搜", "sui": "雖", "san": "三", "suan": "酸", "sen": "森", "sun": "孫",
+      "sang": "桑", "seng": "僧", "song": "松"
+    };
+
+    // Strict 422-Item Curriculum across 11 Cumulative Units matching exact unit labels
+    const UNITS = [
+      {
+        id: 1,
+        chipText: "U1 ㄚㄧㄌㄞㄠ",
+        items: [
+          ["ㄚ", "a"], ["ㄧ", "yi"], ["ㄨ", "wu"], ["ㄞ", "ai"], ["ㄠ", "ao"],
+          ["ㄧㄚ", "ya"], ["ㄧㄞ", "yai"], ["ㄧㄠ", "yao"], ["ㄨㄚ", "wa"], ["ㄨㄞ", "wai"]
+        ]
+      },
+      {
+        id: 2,
+        chipText: "U2 ㄅㄉㄆㄊ",
+        items: [
+          ["ㄅ", "b"], ["ㄉ", "d"], ["ㄆ", "p"], ["ㄊ", "t"],
+          ["ㄅㄚ", "ba"], ["ㄅㄧ", "bi"], ["ㄅㄨ", "bu"], ["ㄅㄞ", "bai"], ["ㄅㄠ", "bao"], ["ㄅㄧㄠ", "biao"],
+          ["ㄉㄚ", "da"], ["ㄉㄧ", "di"], ["ㄉㄨ", "du"], ["ㄉㄞ", "dai"], ["ㄉㄠ", "dao"], ["ㄉㄧㄠ", "diao"],
+          ["ㄆㄚ", "pa"], ["ㄆㄧ", "pi"], ["ㄆㄨ", "pu"], ["ㄆㄞ", "pai"], ["ㄆㄠ", "pao"], ["ㄆㄧㄠ", "piao"],
+          ["ㄊㄚ", "ta"], ["ㄊㄧ", "ti"], ["ㄊㄨ", "tu"], ["ㄊㄞ", "tai"], ["ㄊㄠ", "tao"], ["ㄊㄧㄠ", "tiao"]
+        ]
+      },
+      {
+        id: 3,
+        chipText: "U3 ㄛㄜㄝㄡㄟ",
+        items: [
+          ["ㄛ", "o"], ["ㄧㄛ", "yo"], ["ㄅㄛ", "bo"], ["ㄆㄛ", "po"], ["ㄉㄨㄛ", "duo"], ["ㄊㄨㄛ", "tuo"],
+          ["ㄜ", "ee"], ["ㄉㄜ", "de"], ["ㄊㄜ", "te"],
+          ["ㄝ", "e"], ["ㄧㄝ", "ye"], ["ㄅㄧㄝ", "bie"], ["ㄉㄧㄝ", "die"], ["ㄆㄧㄝ", "pie"], ["ㄊㄧㄝ", "tie"],
+          ["ㄡ", "ou"], ["ㄧㄡ", "you"], ["ㄉㄡ", "dou"], ["ㄉㄧㄡ", "diu"], ["ㄆㄡ", "pou"], ["ㄊㄡ", "tou"],
+          ["ㄟ", "ei"], ["ㄨㄟ", "wei"], ["ㄅㄟ", "bei"], ["ㄉㄟ", "dei"], ["ㄆㄟ", "pei"], ["ㄉㄨㄟ", "dui"], ["ㄊㄨㄟ", "tui"]
+        ]
+      },
+      {
+        id: 4,
+        chipText: "U4 ㄏㄎㄍ",
+        items: [
+          ["ㄏ", "h"], ["ㄎ", "k"], ["ㄍ", "g"],
+          ["ㄏㄚ", "ha"], ["ㄏㄨ", "hu"], ["ㄏㄨㄚ", "hua"], ["ㄏㄞ", "hai"], ["ㄏㄨㄞ", "huai"], ["ㄏㄠ", "hao"], ["ㄏㄜ", "he"], ["ㄏㄨㄛ", "huo"], ["ㄏㄡ", "hou"], ["ㄏㄟ", "hei"], ["ㄏㄨㄟ", "hui"],
+          ["ㄎㄚ", "ka"], ["ㄎㄨ", "ku"], ["ㄎㄨㄚ", "kua"], ["ㄎㄞ", "kai"], ["ㄎㄨㄞ", "kuai"], ["ㄎㄠ", "kao"], ["ㄎㄜ", "ke"], ["ㄎㄨㄛ", "kuo"], ["ㄎㄡ", "kou"], ["ㄎㄨㄟ", "kui"],
+          ["ㄍㄚ", "ga"], ["ㄍㄨ", "gu"], ["ㄍㄨㄚ", "gua"], ["ㄍㄞ", "gai"], ["ㄍㄨㄞ", "guai"], ["ㄍㄠ", "gao"], ["ㄍㄜ", "ge"], ["ㄍㄨㄛ", "guo"], ["ㄍㄡ", "gou"], ["ㄍㄟ", "gei"], ["ㄍㄨㄟ", "gui"]
+        ]
+      },
+      {
+        id: 5,
+        chipText: "U5 ㄢㄣㄤㄥ",
+        items: [
+          ["ㄢ", "an"], ["ㄧㄢ", "yan"], ["ㄨㄢ", "wan"], ["ㄅㄢ", "ban"], ["ㄅㄧㄢ", "bian"], ["ㄉㄢ", "dan"], ["ㄉㄧㄢ", "dian"], ["ㄉㄨㄢ", "duan"], ["ㄆㄢ", "pan"], ["ㄆㄧㄢ", "pian"], ["ㄊㄢ", "tan"], ["ㄊㄧㄢ", "tian"], ["ㄊㄨㄢ", "tuan"], ["ㄏㄢ", "han"], ["ㄏㄨㄢ", "huan"], ["ㄎㄢ", "kan"], ["ㄎㄨㄢ", "kuan"], ["ㄍㄢ", "gan"], ["ㄍㄨㄢ", "guan"],
+          ["ㄣ", "en"], ["ㄧㄣ", "yin"], ["ㄨㄣ", "wen"], ["ㄅㄣ", "ben"], ["ㄅㄧㄣ", "bin"], ["ㄉㄨㄣ", "dun"], ["ㄆㄣ", "pen"], ["ㄆㄧㄣ", "pin"], ["ㄊㄨㄣ", "tun"], ["ㄏㄣ", "hen"], ["ㄏㄨㄣ", "hun"], ["ㄎㄣ", "ken"], ["ㄎㄨㄣ", "kun"], ["ㄍㄣ", "gen"], ["ㄍㄨㄣ", "gun"],
+          ["ㄤ", "ang"], ["ㄧㄤ", "yang"], ["ㄨㄤ", "wang"], ["ㄅㄤ", "bang"], ["ㄉㄤ", "dang"], ["ㄆㄤ", "pang"], ["ㄊㄤ", "tang"], ["ㄏㄤ", "hang"], ["ㄏㄨㄤ", "huang"], ["ㄎㄤ", "kang"], ["ㄎㄨㄤ", "kuang"], ["ㄍㄤ", "gang"], ["ㄍㄨㄤ", "guang"],
+          ["ㄥ", "eng"], ["ㄧㄥ", "ying"], ["ㄨㄥ", "weng"], ["ㄅㄥ", "beng"], ["ㄅㄧㄥ", "bing"], ["ㄉㄥ", "deng"], ["ㄉㄧㄥ", "ding"], ["ㄉㄨㄥ", "dong"], ["ㄆㄥ", "peng"], ["ㄆㄧㄥ", "ping"], ["ㄊㄥ", "teng"], ["ㄊㄧㄥ", "ting"], ["ㄊㄨㄥ", "tong"], ["ㄏㄥ", "heng"], ["ㄏㄨㄥ", "hong"], ["ㄎㄥ", "keng"], ["ㄎㄨㄥ", "kong"], ["ㄍㄥ", "geng"], ["ㄍㄨㄥ", "gong"]
+        ]
+      },
+      {
+        id: 6,
+        chipText: "U6 ㄙㄘㄗ",
+        items: [
+          ["ㄙ", "si"], ["ㄙㄚ", "sa"], ["ㄙㄨ", "su"], ["ㄙㄞ", "sai"], ["ㄙㄠ", "sao"], ["ㄙㄜ", "se"], ["ㄙㄨㄛ", "suo"], ["ㄙㄡ", "sou"], ["ㄙㄨㄟ", "sui"], ["ㄙㄢ", "san"], ["ㄙㄨㄢ", "suan"], ["ㄙㄣ", "sen"], ["ㄙㄨㄣ", "sun"], ["ㄙㄤ", "sang"], ["ㄙㄥ", "seng"], ["ㄙㄨㄥ", "song"],
+          ["ㄘ", "ci"], ["ㄘㄚ", "ca"], ["ㄘㄨ", "cu"], ["ㄘㄞ", "cai"], ["ㄘㄠ", "cao"], ["ㄘㄜ", "ce"], ["ㄘㄨㄛ", "cuo"], ["ㄘㄡ", "cou"], ["ㄘㄨㄟ", "cui"], ["ㄘㄢ", "can"], ["ㄘㄨㄢ", "cuan"], ["ㄘㄣ", "cen"], ["ㄘㄨㄣ", "cun"], ["ㄘㄤ", "cang"], ["ㄘㄥ", "ceng"], ["ㄘㄨㄥ", "cong"],
+          ["ㄗ", "zi"], ["ㄗㄚ", "za"], ["ㄗㄨ", "zu"], ["ㄗㄞ", "zai"], ["ㄗㄠ", "zao"], ["ㄗㄜ", "ze"], ["ㄗㄨㄛ", "zuo"], ["ㄗㄡ", "zou"], ["ㄗㄟ", "zei"], ["ㄗㄨㄟ", "zui"], ["ㄗㄢ", "zan"], ["ㄗㄨㄢ", "zuan"], ["ㄗㄣ", "zen"], ["ㄗㄨㄣ", "zun"], ["ㄗㄤ", "zang"], ["ㄗㄥ", "zeng"], ["ㄗㄨㄥ", "zong"]
+        ]
+      },
+      {
+        id: 7,
+        chipText: "U7 ㄕㄔㄓ",
+        items: [
+          ["ㄕ", "shi"], ["ㄕㄚ", "sha"], ["ㄕㄨ", "shu"], ["ㄕㄨㄚ", "shua"], ["ㄕㄞ", "shai"], ["ㄕㄨㄞ", "shuai"], ["ㄕㄠ", "shao"], ["ㄕㄜ", "she"], ["ㄕㄨㄛ", "shuo"], ["ㄕㄡ", "shou"], ["ㄕㄟ", "shei"], ["ㄕㄨㄟ", "shui"], ["ㄕㄢ", "shan"], ["ㄕㄨㄢ", "shuan"], ["ㄕㄣ", "shen"], ["ㄕㄨㄣ", "shun"], ["ㄕㄤ", "shang"], ["ㄕㄨㄤ", "shuang"], ["ㄕㄥ", "sheng"],
+          ["ㄔ", "chi"], ["ㄔㄚ", "cha"], ["ㄔㄨ", "chu"], ["ㄔㄨㄚ", "chua"], ["ㄔㄞ", "chai"], ["ㄔㄨㄞ", "chuai"], ["ㄔㄠ", "chao"], ["ㄔㄜ", "che"], ["ㄔㄨㄛ", "chuo"], ["ㄔㄡ", "chou"], ["ㄔㄨㄟ", "chui"], ["ㄔㄢ", "chan"], ["ㄔㄨㄢ", "chuan"], ["ㄔㄣ", "chen"], ["ㄔㄨㄣ", "chun"], ["ㄔㄤ", "chang"], ["ㄔㄨㄤ", "chuang"], ["ㄔㄥ", "cheng"], ["ㄔㄨㄥ", "chong"],
+          ["ㄓ", "zhi"], ["ㄓㄚ", "zha"], ["ㄓㄨ", "zhu"], ["ㄓㄨㄚ", "zhua"], ["ㄓㄞ", "zhai"], ["ㄓㄨㄞ", "zhuai"], ["ㄓㄠ", "zhao"], ["ㄓㄜ", "zhe"], ["ㄓㄨㄛ", "zhuo"], ["ㄓㄡ", "zhou"], ["ㄓㄟ", "zhei"], ["ㄓㄨㄟ", "zhui"], ["ㄓㄢ", "zhan"], ["ㄓㄨㄢ", "zhuan"], ["ㄓㄣ", "zhen"], ["ㄓㄨㄣ", "zhun"], ["ㄓㄤ", "zhang"], ["ㄓㄨㄤ", "zhuang"], ["ㄓㄥ", "zheng"], ["ㄓㄨㄥ", "zhong"]
+        ]
+      },
+      {
+        id: 8,
+        chipText: "U8 ㄒㄑㄐ",
+        items: [
+          ["ㄒ", "x"], ["ㄑ", "q"], ["ㄐ", "j"],
+          ["ㄒㄧ", "xi"], ["ㄒㄧㄚ", "xia"], ["ㄒㄧㄠ", "xiao"], ["ㄒㄧㄝ", "xie"], ["ㄒㄧㄡ", "xiu"], ["ㄒㄧㄢ", "xian"], ["ㄒㄧㄣ", "xin"], ["ㄒㄧㄤ", "xiang"], ["ㄒㄧㄥ", "xing"],
+          ["ㄑㄧ", "qi"], ["ㄑㄧㄚ", "qia"], ["ㄑㄧㄠ", "qiao"], ["ㄑㄧㄝ", "qie"], ["ㄑㄧㄡ", "qiu"], ["ㄑㄧㄢ", "qian"], ["ㄑㄧㄣ", "qin"], ["ㄑㄧㄤ", "qiang"], ["ㄑㄧㄥ", "qing"],
+          ["ㄐㄧ", "ji"], ["ㄐㄧㄚ", "jia"], ["ㄐㄧㄠ", "jiao"], ["ㄐㄧㄝ", "jie"], ["ㄐㄧㄡ", "jiu"], ["ㄐㄧㄢ", "jian"], ["ㄐㄧㄣ", "jin"], ["ㄐㄧㄤ", "jiang"], ["ㄐㄧㄥ", "jing"]
+        ]
+      },
+      {
+        id: 9,
+        chipText: "U9 ㄇㄋㄈㄌ",
+        items: [
+          ["ㄇ", "m"], ["ㄋ", "n"], ["ㄈ", "f"], ["ㄌ", "l"],
+          ["ㄇㄚ", "ma"], ["ㄇㄧ", "mi"], ["ㄇㄨ", "mu"], ["ㄇㄞ", "mai"], ["ㄇㄠ", "mao"], ["ㄇㄧㄠ", "miao"], ["ㄇㄛ", "mo"], ["ㄇㄜ", "me"], ["ㄇㄧㄝ", "mie"], ["ㄇㄡ", "mou"], ["ㄇㄧㄡ", "miu"], ["ㄇㄟ", "mei"], ["ㄇㄢ", "man"], ["ㄇㄧㄢ", "mian"], ["ㄇㄣ", "men"], ["ㄇㄧㄣ", "min"], ["ㄇㄤ", "mang"], ["ㄇㄥ", "meng"], ["ㄇㄧㄥ", "ming"],
+          ["ㄋㄚ", "na"], ["ㄋㄧ", "ni"], ["ㄋㄨ", "nu"], ["ㄋㄞ", "nai"], ["ㄋㄠ", "nao"], ["ㄋㄧㄠ", "niao"], ["ㄋㄜ", "ne"], ["ㄋㄨㄛ", "nuo"], ["ㄋㄧㄝ", "nie"], ["ㄋㄡ", "nou"], ["ㄋㄧㄡ", "niu"], ["ㄋㄟ", "nei"], ["ㄋㄢ", "nan"], ["ㄋㄧㄢ", "nian"], ["ㄋㄨㄢ", "nuan"], ["ㄋㄣ", "nen"], ["ㄋㄧㄣ", "nin"], ["ㄋㄤ", "nang"], ["ㄋㄧㄤ", "niang"], ["ㄋㄥ", "neng"], ["ㄋㄧㄥ", "ning"], ["ㄋㄨㄥ", "nong"],
+          ["ㄈㄚ", "fa"], ["ㄈㄨ", "fu"], ["ㄈㄛ", "fo"], ["ㄈㄡ", "fou"], ["ㄈㄟ", "fei"], ["ㄈㄢ", "fan"], ["ㄈㄣ", "fen"], ["ㄈㄤ", "fang"], ["ㄈㄥ", "feng"],
+          ["ㄌㄚ", "la"], ["ㄌㄧ", "li"], ["ㄌㄨ", "lu"], ["ㄌㄧㄚ", "lia"], ["ㄌㄞ", "lai"], ["ㄌㄠ", "lao"], ["ㄌㄧㄠ", "liao"], ["ㄌㄛ", "lo"], ["ㄌㄜ", "le"], ["ㄌㄨㄛ", "luo"], ["ㄌㄧㄝ", "lie"], ["ㄌㄡ", "lou"], ["ㄌㄧㄡ", "liu"], ["ㄌㄟ", "lei"], ["ㄌㄢ", "lan"], ["ㄌㄧㄢ", "lian"], ["ㄌㄨㄢ", "luan"], ["ㄌㄧㄣ", "lin"], ["ㄌㄨㄣ", "lun"], ["ㄌㄤ", "lang"], ["ㄌㄧㄤ", "liang"], ["ㄌㄥ", "leng"], ["ㄌㄧㄥ", "ling"], ["ㄌㄨㄥ", "long"]
+        ]
+      },
+      {
+        id: 10,
+        chipText: "U10 ㄩ",
+        items: [
+          ["ㄩ", "yu"], ["ㄩㄝ", "yue"], ["ㄩㄢ", "yuan"], ["ㄩㄣ", "yun"], ["ㄩㄥ", "yong"],
+          ["ㄋㄩ", "nv"], ["ㄋㄩㄝ", "nve"],
+          ["ㄌㄩ", "lv"], ["ㄌㄩㄝ", "lve"], ["ㄌㄩㄢ", "lvan"],
+          ["ㄒㄩ", "xu"], ["ㄒㄩㄝ", "xue"], ["ㄒㄩㄢ", "xuan"], ["ㄒㄩㄣ", "xun"], ["ㄒㄩㄥ", "xiong"],
+          ["ㄑㄩ", "qu"], ["ㄑㄩㄝ", "que"], ["ㄑㄩㄢ", "quan"], ["ㄑㄩㄣ", "qun"], ["ㄑㄩㄥ", "qiong"],
+          ["ㄐㄩ", "ju"], ["ㄐㄩㄝ", "jue"], ["ㄐㄩㄢ", "juan"], ["ㄐㄩㄣ", "jun"], ["ㄐㄩㄥ", "jiong"]
+        ]
+      },
+      {
+        id: 11,
+        chipText: "U11 ㄖㄦ",
+        items: [
+          ["ㄖ", "ri"], ["ㄖㄨ", "ru"], ["ㄖㄠ", "rao"], ["ㄖㄜ", "re"], ["ㄖㄨㄛ", "ruo"], ["ㄖㄡ", "rou"], ["ㄖㄨㄟ", "rui"], ["ㄖㄢ", "ran"], ["ㄖㄨㄢ", "ruan"], ["ㄖㄣ", "ren"], ["ㄖㄨㄣ", "run"], ["ㄖㄤ", "rang"], ["ㄖㄥ", "reng"], ["ㄖㄨㄥ", "rong"], ["ㄦ", "er"]
+        ]
+      }
+    ];
+
+    const ALL_ITEMS = UNITS.flatMap(function (u) { return u.items; });
+    const TOTAL_QUESTIONS = 12;
+    const MAX_LIVES = 3;
+
+    const state = {
+      scope: 1,         // 1..11 or "all"
+      mode: "choice",   // "choice" | "build"
+      showPinyin: false,
+      drawerOpen: false,
+      questionNum: 1,
+      lives: MAX_LIVES,
+      score: 0,
+      usedSet: new Set(),
+      target: null,     // [zhuyin, slug]
+      choices: [],
+      answered: false,
+      selectedChoice: -1,
+      buildInit: "",
+      buildMed: "",
+      buildFin: ""
+    };
+
+    let activeAudio = null;
+    let webAudioCtx = null;
+
+    function getWebAudio() {
+      if (!webAudioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          webAudioCtx = new AudioContextClass();
+        }
+      }
+      if (webAudioCtx && webAudioCtx.state === "suspended") {
+        webAudioCtx.resume();
+      }
+      return webAudioCtx;
+    }
+
+    // Web Audio API sound effects (pleasant chime, gentle buzz, celebratory fanfare)
+    function playEffect(kind) {
+      const ctx = getWebAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (kind === "correct") {
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach(function (freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.25);
+        });
+      } else if (kind === "wrong") {
+        const notes = [174.61, 138.59];
+        notes.forEach(function (freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.13 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.13);
+          osc.stop(now + idx * 0.13 + 0.24);
+        });
+      } else if (kind === "fanfare") {
+        const sequence = [
+          { f: 523.25, t: 0.00, d: 0.16 },
+          { f: 659.25, t: 0.12, d: 0.16 },
+          { f: 783.99, t: 0.24, d: 0.16 },
+          { f: 1046.50, t: 0.38, d: 0.45 }
+        ];
+        sequence.forEach(function (item) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(item.f, now + item.t);
+          gain.gain.setValueAtTime(0.001, now + item.t);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + item.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + item.t + item.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + item.t);
+          osc.stop(now + item.t + item.d + 0.02);
+        });
+      }
+    }
+
+    function stopCurrentAudio() {
+      if (activeAudio) {
+        activeAudio.onerror = null;
+        activeAudio.pause();
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakTtsFallback(zhuyin, slug) {
+      if (!("speechSynthesis" in window)) return;
+      const sample = (zhuyin.length === 1 ? TTS_CHAR[zhuyin] : TTS_CHAR[slug]) || zhuyin;
+      const utter = new SpeechSynthesisUtterance(sample);
+      utter.lang = "zh-TW";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Play audio/<slug>.wav first, then audio/<slug>.mp3, then browser zh-TW TTS
+    function playCurriculumAudio(zhuyin, slug) {
+      stopCurrentAudio();
+      const candidates = ["audio/" + slug + ".wav", "audio/" + slug + ".mp3"];
+      let index = 0;
+      const audio = new Audio();
+      activeAudio = audio;
+
+      function tryNext() {
+        if (activeAudio !== audio) return;
+        if (index >= candidates.length) {
+          speakTtsFallback(zhuyin, slug);
+          return;
+        }
+        audio.src = candidates[index++];
+        audio.load();
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(function (err) {
+            if (err && err.name === "NotAllowedError") {
+              speakTtsFallback(zhuyin, slug);
+            }
+          });
+        }
+      }
+
+      audio.onerror = tryNext;
+      tryNext();
+    }
+
+    function getCumulativePool() {
+      if (state.scope === "all") {
+        return ALL_ITEMS;
+      }
+      return UNITS.filter(function (u) {
+        return u.id <= state.scope;
+      }).flatMap(function (u) {
+        return u.items;
+      });
+    }
+
+    function getScopeTitle() {
+      if (state.scope === "all") {
+        return "All Units (422)";
+      }
+      if (state.scope === 1) {
+        return "Unit 1";
+      }
+      return "Unit 1 \u2013 Unit " + state.scope;
+    }
+
+    function formatDisplayPinyin(zhuyin, slug) {
+      if (zhuyin === "ㄜ") return "e";
+      if (zhuyin === "ㄝ") return "ê";
+      if (zhuyin === "ㄩ") return "yu / ü";
+      return slug.replace(/v/g, "ü");
+    }
+
+    function buildVerticalZhuyinHTML(zhuyin) {
+      const chars = Array.from(zhuyin);
+      const spans = chars.map(function (ch) {
+        let cls = "sym-final";
+        if (INITIALS.indexOf(ch) !== -1) {
+          cls = "sym-initial";
+        } else if (MEDIALS.indexOf(ch) !== -1) {
+          cls = "sym-medial";
+        }
+        return '<span class="' + cls + '">' + ch + "</span>";
+      }).join("");
+      return '<div class="v-zhuyin">' + spans + "</div>";
+    }
+
+    function shuffleArray(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function renderUnitChips() {
+      const bar = document.getElementById("unit-chip-bar");
+      bar.innerHTML = "";
+
+      const isAll = state.scope === "all";
+      const maxUnit = isAll ? Infinity : state.scope;
+
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "unit-chip" + (isAll ? " active" : "");
+      allChip.textContent = "All (" + ALL_ITEMS.length + ")";
+      allChip.addEventListener("click", function () {
+        state.scope = "all";
+        renderUnitChips();
+        startNewRound();
+      });
+      bar.appendChild(allChip);
+
+      UNITS.forEach(function (unit) {
+        const isHighlighted = isAll || unit.id <= maxUnit;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "unit-chip" + (isHighlighted ? " active" : "");
+        chip.textContent = unit.chipText;
+        chip.addEventListener("click", function () {
+          state.scope = unit.id;
+          renderUnitChips();
+          renderUnitDrawer();
+          startNewRound();
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderUnitDrawer() {
+      const drawer = document.getElementById("unit-drawer");
+      const listBtn = document.getElementById("unit-list-btn");
+      drawer.style.display = state.drawerOpen ? "flex" : "none";
+      listBtn.classList.toggle("active", state.drawerOpen);
+
+      if (!state.drawerOpen) return;
+
+      const pool = getCumulativePool();
+      document.getElementById("drawer-heading").textContent =
+        getScopeTitle() + " (" + pool.length + " items) \u2014 Tap any card to hear";
+
+      const grid = document.getElementById("drawer-grid");
+      grid.innerHTML = "";
+      pool.forEach(function (item) {
+        const zhuyin = item[0];
+        const slug = item[1];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card";
+        card.style.padding = "8px 4px";
+        card.style.borderRadius = "10px";
+        card.style.borderWidth = "1.5px";
+        card.style.gap = "4px";
+
+        let html = '<div style="font-size:20px; font-weight:800;">' + buildVerticalZhuyinHTML(zhuyin) + "</div>";
+        if (state.showPinyin) {
+          html += '<span class="pinyin-badge" style="font-size:11px; padding:1px 7px;">' + formatDisplayPinyin(zhuyin, slug) + "</span>";
+        }
+        card.innerHTML = html;
+        card.addEventListener("click", function () {
+          playCurriculumAudio(zhuyin, slug);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function updateStatusBar() {
+      document.getElementById("question-counter").textContent =
+        "Question " + state.questionNum + " / " + TOTAL_QUESTIONS;
+
+      const pct = Math.min(100, (state.questionNum / TOTAL_QUESTIONS) * 100);
+      document.getElementById("progress-fill").style.width = pct + "%";
+
+      const heartsEl = document.getElementById("hearts-group");
+      let heartsHTML = "";
+      for (let i = 0; i < MAX_LIVES; i++) {
+        if (i < state.lives) {
+          heartsHTML += '<span class="heart-item">❤️</span>';
+        } else {
+          heartsHTML += '<span class="heart-item lost">🖤</span>';
+        }
+      }
+      heartsEl.innerHTML = heartsHTML;
+    }
+
+    function setFeedback(text, statusClass) {
+      const el = document.getElementById("feedback-message");
+      el.textContent = text;
+      el.className = "feedback-message" + (statusClass ? " " + statusClass : "");
+    }
+
+    function startNewRound() {
+      stopCurrentAudio();
+      state.questionNum = 1;
+      state.lives = MAX_LIVES;
+      state.score = 0;
+      state.usedSet = new Set();
+
+      document.getElementById("quiz-card").style.display = "flex";
+      document.getElementById("certificate-card").style.display = "none";
+
+      loadQuestionSilently();
+    }
+
+    // Loads a question silently (no auto-audio on unit change or next question)
+    function loadQuestionSilently() {
+      const pool = getCumulativePool();
+      let available = pool.filter(function (item) {
+        return !state.usedSet.has(item[0]);
+      });
+      if (available.length === 0) {
+        state.usedSet.clear();
+        available = pool;
+      }
+
+      let chosen = available[Math.floor(Math.random() * available.length)];
+      if (available.length > 1 && state.target && chosen[0] === state.target[0]) {
+        const filtered = available.filter(function (item) {
+          return item[0] !== state.target[0];
+        });
+        chosen = filtered[Math.floor(Math.random() * filtered.length)];
+      }
+
+      state.usedSet.add(chosen[0]);
+      state.target = chosen;
+      state.answered = false;
+      state.selectedChoice = -1;
+      state.buildInit = "";
+      state.buildMed = "";
+      state.buildFin = "";
+
+      const samePoolOthers = shuffleArray(pool.filter(function (item) {
+        return item[0] !== chosen[0];
+      }));
+      const distractors = samePoolOthers.slice(0, 3);
+      if (distractors.length < 3) {
+        const used = new Set([chosen[0]].concat(distractors.map(function (d) { return d[0]; })));
+        const fallbackPool = shuffleArray(ALL_ITEMS.filter(function (item) {
+          return !used.has(item[0]);
+        }));
+        while (distractors.length < 3 && fallbackPool.length > 0) {
+          distractors.push(fallbackPool.pop());
+        }
+      }
+      state.choices = shuffleArray([chosen].concat(distractors));
+
+      updateStatusBar();
+      renderQuizContent();
+    }
+
+    function recordAnswer(isCorrect, message) {
+      state.answered = true;
+      if (isCorrect) {
+        state.score += 1;
+        playEffect("correct");
+        setFeedback(message, "ok");
+      } else {
+        state.lives = Math.max(0, state.lives - 1);
+        playEffect("wrong");
+        setFeedback(message, "err");
+      }
+
+      updateStatusBar();
+
+      const nextBtn = document.getElementById("next-question-btn");
+      nextBtn.disabled = false;
+      if (state.lives === 0) {
+        nextBtn.textContent = "See Result";
+      } else if (state.questionNum >= TOTAL_QUESTIONS) {
+        nextBtn.textContent = "Complete Round";
+      } else {
+        nextBtn.textContent = "Next Question";
+      }
+    }
+
+    function showCertificate(isComplete) {
+      stopCurrentAudio();
+      updateStatusBar();
+
+      document.getElementById("quiz-card").style.display = "none";
+      const cert = document.getElementById("certificate-card");
+      cert.style.display = "flex";
+      cert.classList.toggle("gameover", !isComplete);
+
+      const pill = document.getElementById("cert-pill");
+      const trophy = document.getElementById("cert-trophy");
+      const heading = document.getElementById("cert-heading");
+      const sub = document.getElementById("cert-sub");
+      const stats = document.getElementById("cert-stats");
+
+      const answeredTotal = isComplete ? TOTAL_QUESTIONS : state.questionNum;
+      const accuracy = Math.round((state.score / answeredTotal) * 100);
+      const heartsText = "❤️".repeat(state.lives) + "🖤".repeat(MAX_LIVES - state.lives);
+      const modeLabel = state.mode === "choice" ? "Listening Choice" : "Listen & Build";
+      const nowStr = new Date().toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (isComplete) {
+        pill.textContent = "Certificate of Completion";
+        trophy.textContent = "🏆";
+        heading.textContent = "DONG ZHUYIN — Mission Complete!";
+        sub.textContent = "Take a screenshot of this card to share with your teacher.";
+        playEffect("fanfare");
+      } else {
+        pill.textContent = "Challenge Ended";
+        trophy.textContent = "💔";
+        heading.textContent = "Game Over — Try Again";
+        sub.textContent = "You ran out of hearts. Review the sounds and try again!";
+      }
+
+      stats.innerHTML =
+        '<div class="stat-line"><span class="stat-key">Scope Completed</span><span class="stat-val">' + getScopeTitle() + "</span></div>" +
+        '<div class="stat-line"><span class="stat-key">Mode</span><span class="stat-val">' + modeLabel + "</span></div>" +
+        '<div class="stat-line"><span class="stat-key">Score</span><span class="stat-val">' + state.score + " / " + TOTAL_QUESTIONS + "</span></div>" +
+        '<div class="stat-line"><span class="stat-key">Remaining Hearts</span><span class="stat-val">' + heartsText + "</span></div>" +
+        '<div class="stat-line"><span class="stat-key">Accuracy</span><span class="stat-val">' + accuracy + "%</span></div>" +
+        '<div class="stat-line"><span class="stat-key">Date &amp; Time</span><span class="stat-val">' + nowStr + "</span></div>";
+    }
+
+    function renderChoiceCards() {
+      const grid = document.getElementById("choice-view");
+      grid.innerHTML = "";
+
+      state.choices.forEach(function (item, idx) {
+        const zhuyin = item[0];
+        const slug = item[1];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card";
+
+        if (state.answered) {
+          if (zhuyin === state.target[0]) {
+            card.classList.add("correct");
+          } else if (idx === state.selectedChoice) {
+            card.classList.add("wrong");
+          } else {
+            card.classList.add("dimmed");
+          }
+        }
+
+        let html = buildVerticalZhuyinHTML(zhuyin);
+        if (state.showPinyin) {
+          html += '<span class="pinyin-badge">' + formatDisplayPinyin(zhuyin, slug) + "</span>";
+        }
+        card.innerHTML = html;
+
+        card.addEventListener("click", function () {
+          if (!state.answered) {
+            state.selectedChoice = idx;
+            const isCorrect = zhuyin === state.target[0];
+            const pinyinHint = state.showPinyin ? " (" + formatDisplayPinyin(state.target[0], state.target[1]) + ")" : "";
+            recordAnswer(
+              isCorrect,
+              isCorrect
+                ? "Correct! " + state.target[0] + pinyinHint
+                : "Incorrect. The answer is " + state.target[0] + pinyinHint + ". Tap cards to compare."
+            );
+            renderChoiceCards();
+          } else {
+            // Post-answer sound comparison
+            playCurriculumAudio(zhuyin, slug);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderKeypadGroup(containerId, symbols, slotType) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      symbols.forEach(function (sym) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sym-key";
+        btn.textContent = sym;
+
+        const isSelected =
+          (slotType === "init" && state.buildInit === sym) ||
+          (slotType === "med" && state.buildMed === sym) ||
+          (slotType === "fin" && state.buildFin === sym);
+
+        if (isSelected) {
+          btn.classList.add("selected");
+        }
+
+        btn.addEventListener("click", function () {
+          // Tapping any key plays ONLY that single symbol's sound
+          playCurriculumAudio(sym, SINGLE_AUDIO_SLUG[sym]);
+          if (state.answered) return;
+
+          if (slotType === "init") {
+            state.buildInit = state.buildInit === sym ? "" : sym;
+          } else if (slotType === "med") {
+            state.buildMed = state.buildMed === sym ? "" : sym;
+          } else if (slotType === "fin") {
+            state.buildFin = state.buildFin === sym ? "" : sym;
+          }
+          renderBuildPanel();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBuildPanel() {
+      renderKeypadGroup("pad-initials", INITIALS, "init");
+      renderKeypadGroup("pad-medials", MEDIALS, "med");
+      renderKeypadGroup("pad-finals", FINALS, "fin");
+
+      const stage = document.getElementById("assembly-stage");
+      const display = document.getElementById("assembly-display");
+      const checkBtn = document.getElementById("btn-check");
+      const assembled = state.buildInit + state.buildMed + state.buildFin;
+
+      stage.classList.remove("correct", "wrong");
+      if (state.answered) {
+        stage.classList.add(assembled === state.target[0] ? "correct" : "wrong");
+      }
+
+      if (!assembled) {
+        display.innerHTML = '<span style="color:#94a3b8;font-size:13px;font-weight:700;">No symbols selected</span>';
+        checkBtn.disabled = true;
+      } else {
+        let html = buildVerticalZhuyinHTML(assembled);
+        if (state.answered && state.showPinyin) {
+          html += '<span class="pinyin-badge">' + formatDisplayPinyin(state.target[0], state.target[1]) + "</span>";
+        }
+        display.innerHTML = html;
+        checkBtn.disabled = state.answered;
+      }
+    }
+
+    function renderQuizContent() {
+      const pool = getCumulativePool();
+      document.getElementById("scope-label").textContent =
+        "Scope: " + getScopeTitle() + " (" + pool.length + " items)";
+
+      const nextBtn = document.getElementById("next-question-btn");
+      nextBtn.disabled = !state.answered;
+      if (!state.answered) {
+        nextBtn.textContent = "Next Question";
+        setFeedback(
+          state.mode === "choice"
+            ? "Tap Play Sound, then choose the matching card."
+            : "Tap Play Sound, then build the vertical syllable.",
+          ""
+        );
+      }
+
+      const choiceView = document.getElementById("choice-view");
+      const buildView = document.getElementById("build-view");
+
+      if (state.mode === "choice") {
+        choiceView.style.display = "grid";
+        buildView.style.display = "none";
+        renderChoiceCards();
+      } else {
+        choiceView.style.display = "none";
+        buildView.style.display = "flex";
+        renderBuildPanel();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("pinyin-switch").addEventListener("change", function (e) {
+      state.showPinyin = e.target.checked;
+      renderUnitDrawer();
+      renderQuizContent();
+    });
+
+    document.getElementById("unit-list-btn").addEventListener("click", function () {
+      state.drawerOpen = !state.drawerOpen;
+      renderUnitDrawer();
+    });
+
+    document.getElementById("close-drawer-btn").addEventListener("click", function () {
+      state.drawerOpen = false;
+      renderUnitDrawer();
+    });
+
+    document.getElementById("tab-choice").addEventListener("click", function () {
+      if (state.mode === "choice") return;
+      state.mode = "choice";
+      document.getElementById("tab-choice").classList.add("active");
+      document.getElementById("tab-build").classList.remove("active");
+      startNewRound();
+    });
+
+    document.getElementById("tab-build").addEventListener("click", function () {
+      if (state.mode === "build") return;
+      state.mode = "build";
+      document.getElementById("tab-build").classList.add("active");
+      document.getElementById("tab-choice").classList.remove("active");
+      startNewRound();
+    });
+
+    document.getElementById("play-sound-btn").addEventListener("click", function () {
+      if (state.target) {
+        playCurriculumAudio(state.target[0], state.target[1]);
+      }
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", function () {
+      if (state.answered) return;
+      state.buildInit = "";
+      state.buildMed = "";
+      state.buildFin = "";
+      renderBuildPanel();
+    });
+
+    document.getElementById("btn-check").addEventListener("click", function () {
+      if (state.answered) return;
+      const assembled = state.buildInit + state.buildMed + state.buildFin;
+      if (!assembled) return;
+
+      const isCorrect = assembled === state.target[0];
+      const pinyinHint = state.showPinyin ? " (" + formatDisplayPinyin(state.target[0], state.target[1]) + ")" : "";
+      recordAnswer(
+        isCorrect,
+        isCorrect
+          ? "Correct! " + state.target[0] + pinyinHint
+          : "You built " + assembled + ". Correct answer: " + state.target[0] + pinyinHint
+      );
+      renderBuildPanel();
+    });
+
+    document.getElementById("next-question-btn").addEventListener("click", function () {
+      stopCurrentAudio();
+      if (state.lives === 0) {
+        showCertificate(false);
+        return;
+      }
+      if (state.questionNum >= TOTAL_QUESTIONS) {
+        showCertificate(true);
+        return;
+      }
+      state.questionNum += 1;
+      loadQuestionSilently();
+    });
+
+    document.getElementById("play-again-btn").addEventListener("click", function () {
+      startNewRound();
+    });
+
+    // Boot application
+    renderUnitChips();
+    renderUnitDrawer();
+    startNewRound();
+  </script>
+</body>
+</html>
