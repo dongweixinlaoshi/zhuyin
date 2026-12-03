@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DONG ZHUYIN — Practice</title>
+  <meta property="og:title" content="DONG ZHUYIN — Practice" />
+  <meta name="apple-mobile-web-app-title" content="DONG ZHUYIN — Practice" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f6f7fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", "Hiragino Sans", "Yu Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      color: #0f172a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .brand-pill {
+      background: #eef2ff;
+      color: #4f46e5;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-utils-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .pill-divider {
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+
+    .hearts-display {
+      letter-spacing: 1px;
+    }
+
+    .pinyin-pill {
+      cursor: pointer;
+    }
+
+    .pinyin-pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 28px;
+      height: 15px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .pinyin-pill input:checked + .switch-track {
+      background: #4f46e5;
+    }
+
+    .pinyin-pill input:checked + .switch-track .switch-thumb {
+      transform: translateX(13px);
+    }
+
+    .unit-list-pill {
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .unit-list-pill:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .lang-select {
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 24px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .lang-select:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #4f46e5;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Scope Row */
+    .scope-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .scope-mobile-trigger {
+      display: none;
+    }
+
+    .scope-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .scope-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .scope-pill:hover {
+      border-color: #818cf8;
+      background: #eef2ff;
+    }
+
+    .scope-pill.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    /* Mode Switcher Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mode-tab {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab:hover:not(.active) {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      border: 2px solid #4f46e5;
+      color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Main Workspace Card */
+    .workspace-card {
+      flex: 1;
+      min-height: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* SCREEN 1: Start View */
+    .view-start {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .mode-icon-badge {
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      padding: 10px 16px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .start-scope-pill {
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .start-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .format-selector {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .format-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .format-btn:hover:not(.active) {
+      color: #0f172a;
+    }
+
+    .format-btn.active {
+      background: #ffffff;
+      color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .format-btn.streak-opt.active {
+      color: #ea580c;
+    }
+
+    .start-hint {
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: -2px;
+      flex-shrink: 0;
+    }
+
+    .primary-cta {
+      margin-top: 6px;
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 14px 38px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .primary-cta:hover {
+      background: #4338ca;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Inner Control Bar (Shared by Listening Choice & Listen & Build) */
+    .inner-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 14px;
+      background: #ffffff;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .inner-scope-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .listen-again-pill {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .listen-again-pill:hover {
+      background: #4338ca;
+    }
+
+    .listen-again-pill:active {
+      transform: scale(0.97);
+    }
+
+    /* SCREEN 2: Listening Choice View */
+    .view-choice {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .choice-card {
+      height: 100%;
+      min-height: 0;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #f8fafc;
+    }
+
+    .choice-card:disabled {
+      cursor: default;
+    }
+
+    .choice-card.correct {
+      border: 2px solid #10b981;
+      background: #ecfdf5;
+    }
+
+    .choice-card.wrong {
+      border: 2px solid #ef4444;
+      background: #fef2f2;
+    }
+
+    .zhuyin-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.08;
+      gap: 2px;
+      font-size: clamp(34px, 5.5vh, 56px);
+      font-weight: 800;
+    }
+
+    .sym-initial { color: #ea580c; }
+    .sym-medial { color: #0284c7; }
+    .sym-final { color: #16a34a; }
+
+    .card-pinyin {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .choice-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 40px;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .choice-status-msg {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .choice-status-msg.ok {
+      font-weight: 800;
+      color: #059669;
+    }
+
+    .choice-status-msg.bad {
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    .next-green-pill {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .next-green-pill:hover {
+      background: #047857;
+    }
+
+    /* SCREEN 3: Listen & Build View */
+    .view-build {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .build-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .build-keypad-col {
+      flex: 0 0 61%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .kb-card {
+      border-radius: 12px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      min-height: 0;
+    }
+
+    .kb-card-initials {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      flex: 3.1;
+    }
+
+    .kb-card-medials {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      flex: 1.05;
+    }
+
+    .kb-card-finals {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      flex: 2.1;
+    }
+
+    .kb-card-title {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0 2px;
+    }
+
+    .kb-card-initials .kb-card-title { color: #c2410c; }
+    .kb-card-medials .kb-card-title { color: #0369a1; }
+    .kb-card-finals .kb-card-title { color: #15803d; }
+
+    .kb-grid {
+      display: grid;
+      gap: clamp(3px, 0.5vw, 6px);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .kb-grid-7x3 {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    .kb-grid-3x1 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .kb-grid-7x2 {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .kb-btn {
+      border: 1.5px solid rgba(15, 23, 42, 0.1);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: clamp(15px, 2.1vw, 23px);
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+    }
+
+    .kb-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .kb-card-initials .kb-btn.active {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+
+    .kb-card-medials .kb-btn.active {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .kb-card-finals .kb-btn.active {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .kb-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .build-stage-col {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .build-stage-left {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .build-stage-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .build-stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .build-stage-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.04em;
+    }
+
+    .clear-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clear-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .clear-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .build-well {
+      flex: 1;
+      min-height: 0;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .build-well.active {
+      border-style: solid;
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .build-well.correct {
+      border-style: solid;
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .build-well.wrong {
+      border-style: solid;
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .build-well-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .build-feedback-text {
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .build-feedback-text.ok { color: #059669; }
+    .build-feedback-text.bad { color: #dc2626; }
+
+    .build-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #4f46e5;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .build-submit-btn:hover:not(:disabled) {
+      background: #4338ca;
+    }
+
+    .build-submit-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .build-submit-btn.next-mode {
+      background: #059669;
+    }
+
+    .build-submit-btn.next-mode:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    /* SCREEN 4: Result Screen */
+    .view-result {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .result-report-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-top-badge {
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .result-icon {
+      font-size: 44px;
+      line-height: 1;
+    }
+
+    .result-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .result-subtitle {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: -4px;
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .result-stats-grid.two-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .new-record-pill {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #ea580c;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .stat-box-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-box-val.time-accent {
+      color: #4f46e5;
+    }
+
+    .result-timestamp {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .practice-again-btn {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .practice-again-btn:hover {
+      background: #4338ca;
+    }
+
+    .practice-again-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Unit List Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-head-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .modal-close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .modal-scroll-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .unit-section {
+      background: #fafbff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .unit-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #4f46e5;
+    }
+
+    .unit-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .unit-syllable-btn {
+      min-width: 54px;
+      min-height: 82px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .unit-syllable-btn:hover {
+      border-color: #818cf8;
+      background: #f8fafc;
+    }
+
+    .unit-syllable-btn:active,
+    .unit-syllable-btn.playing {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      transform: scale(0.96);
+    }
+
+    .unit-tile-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.08;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .unit-tile-pinyin {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1.1;
+    }
+
+    /* Mobile Scope Picker Sheet */
+    .scope-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scope-picker-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .scope-picker-opt:hover {
+      border-color: #818cf8;
+      background: #f8fafc;
+    }
+
+    .scope-picker-opt.in-range {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #3730a3;
+    }
+
+    .scope-picker-opt.selected {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .scope-picker-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    /* Mobile Portrait Optimization */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 8px 10px 6px;
+        gap: 6px;
+        width: 100%;
+        overflow-x: hidden;
+      }
+
+      /* Compact 2-row header on mobile */
+      .top-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+      }
+
+      .controls-right {
+        display: contents;
+      }
+
+      .brand-left {
+        grid-row: 1;
+        grid-column: 1;
+        gap: 5px;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .brand-title {
+        font-size: 14.5px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-pill {
+        font-size: 10.5px;
+        padding: 2.5px 7px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-utils-group {
+        grid-row: 1;
+        grid-column: 2;
+        justify-self: end;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .stats-pill {
+        grid-row: 2;
+        grid-column: 1;
+        justify-self: start;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .pinyin-pill {
+        grid-row: 2;
+        grid-column: 2;
+        justify-self: end;
+        flex-shrink: 0;
+      }
+
+      .top-pill {
+        font-size: 11px;
+        padding: 3.5px 8px;
+        gap: 4px;
+      }
+
+      .lang-select {
+        padding-right: 18px;
+        background-position: right 5px center;
+      }
+
+      /* Compact clickable Scope trigger on mobile (no hidden horizontal scroll) */
+      .scope-row {
+        display: none;
+      }
+
+      .scope-mobile-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 11px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #1e293b;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .scope-mobile-trigger:active {
+        background: #eef2ff;
+        border-color: #6366f1;
+      }
+
+      .scope-trigger-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .scope-trigger-val {
+        color: #4f46e5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .scope-trigger-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Mode tabs */
+      .mode-tabs {
+        gap: 8px;
+      }
+
+      .mode-tab {
+        padding: 7px 10px;
+        font-size: 13.5px;
+        border-radius: 10px;
+      }
+
+      /* Workspace card */
+      .workspace-card {
+        padding: 10px 12px;
+        border-radius: 14px;
+      }
+
+      /* Start screen */
+      .view-start {
+        gap: 8px;
+        padding: 4px 6px;
+      }
+
+      .mode-icon-badge {
+        padding: 6px 12px;
+        border-radius: 12px;
+      }
+
+      .mode-icon-badge svg {
+        width: 58px;
+        height: 44px;
+      }
+
+      .start-scope-pill {
+        font-size: 12px;
+        padding: 4px 12px;
+      }
+
+      .start-title {
+        font-size: 24px;
+      }
+
+      .format-selector {
+        padding: 3px;
+        gap: 3px;
+        border-radius: 16px;
+      }
+
+      .format-btn {
+        font-size: 12px;
+        padding: 6px 11px;
+      }
+
+      .start-hint {
+        font-size: 12px;
+      }
+
+      .primary-cta {
+        margin-top: 2px;
+        font-size: 16px;
+        padding: 11px 32px;
+      }
+
+      /* Inner control bar */
+      .inner-control-bar {
+        padding: 6px 10px;
+        border-radius: 10px;
+      }
+
+      .inner-scope-text {
+        font-size: 12px;
+      }
+
+      .listen-again-pill {
+        font-size: 12.5px;
+        padding: 6px 14px;
+      }
+
+      /* Listening Choice 2x2 grid */
+      .view-choice {
+        gap: 8px;
+      }
+
+      .choice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .choice-footer-row {
+        min-height: 36px;
+      }
+
+      .choice-status-msg {
+        font-size: 13px;
+      }
+
+      .next-green-pill {
+        font-size: 13px;
+        padding: 8px 16px;
+      }
+
+      /* Listen & Build stacked layout for full-width finger-friendly keys */
+      .view-build {
+        gap: 8px;
+      }
+
+      .build-split {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .build-keypad-col {
+        flex: 1;
+        width: 100%;
+        gap: 5px;
+      }
+
+      .kb-card {
+        padding: 4px 6px;
+        gap: 3px;
+        border-radius: 10px;
+      }
+
+      .kb-card-title {
+        font-size: 10.5px;
+      }
+
+      .kb-btn {
+        font-size: 16px;
+        border-radius: 7px;
+      }
+
+      .build-stage-col {
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: stretch;
+        padding: 8px 10px;
+        gap: 10px;
+        border-radius: 12px;
+      }
+
+      .build-stage-left {
+        flex: 1.1;
+        gap: 5px;
+      }
+
+      .build-stage-right {
+        flex: 1;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .build-well {
+        min-height: 76px;
+        padding: 6px;
+      }
+
+      .build-well .zhuyin-stack {
+        font-size: 26px;
+        line-height: 1.05;
+      }
+
+      .build-well .card-pinyin {
+        margin-top: 4px;
+        font-size: 11px;
+        padding: 1px 8px;
+      }
+
+      .build-well-hint {
+        font-size: 11.5px;
+      }
+
+      .build-feedback-text {
+        font-size: 12.5px;
+        min-height: 18px;
+      }
+
+      .build-submit-btn {
+        padding: 10px 8px;
+        font-size: 13.5px;
+        border-radius: 10px;
+      }
+
+      /* Result Screen */
+      .result-report-card {
+        padding: 16px 16px;
+        gap: 9px;
+        border-radius: 18px;
+      }
+
+      .result-icon {
+        font-size: 36px;
+      }
+
+      .result-title {
+        font-size: 22px;
+      }
+
+      .result-subtitle {
+        font-size: 12.5px;
+      }
+
+      .stat-box {
+        padding: 8px 4px;
+      }
+
+      .stat-box-val {
+        font-size: 17px;
+      }
+
+      .practice-again-btn {
+        padding: 10px 26px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="brand-left">
+        <span class="brand-title">DONG ZHUYIN</span>
+        <span class="brand-pill" id="brand-badge">Practice</span>
+      </div>
+
+      <div class="controls-right">
+        <div class="top-pill stats-pill">
+          <span id="question-counter">Question 1 / 12</span>
+          <span class="pill-divider">|</span>
+          <span class="hearts-display" id="hearts-display">❤️❤️❤️</span>
+        </div>
+
+        <label class="top-pill pinyin-pill" id="pinyin-pill-label" title="Show or hide Hanyu Pinyin">
+          <span id="pinyin-label-text">Pinyin</span>
+          <input type="checkbox" id="pinyin-toggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+
+        <div class="header-utils-group">
+          <button type="button" class="top-pill unit-list-pill" id="unit-list-btn">Unit List</button>
+
+          <select id="lang-select" class="top-pill lang-select" aria-label="Interface Language">
+            <option value="en">🇬🇧EN</option>
+            <option value="zh-TW">🇹🇼正體中文</option>
+            <option value="ja">🇯🇵日文</option>
+            <option value="vi">🇻🇳Tiếng Việt</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Scope Row (Desktop / Tablet) -->
+    <div class="scope-row" id="scope-row">
+      <span class="scope-label">Scope:</span>
+    </div>
+
+    <!-- Mobile Scope Selector Trigger (One-tap full list, no hidden horizontal scroll) -->
+    <button type="button" class="scope-mobile-trigger" id="scope-mobile-trigger">
+      <span class="scope-trigger-left">
+        <span class="scope-trigger-val" id="scope-mobile-text">Scope: All Units</span>
+      </span>
+      <span class="scope-trigger-action" id="scope-mobile-btn-label">All 11 Units ▾</span>
+    </button>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tab-choice">Listening Choice</button>
+      <button type="button" class="mode-tab" id="tab-build">Listen &amp; Build</button>
+    </div>
+
+    <!-- Main Workspace Card -->
+    <main class="workspace-card">
+      <!-- SCREEN 1: Start View -->
+      <section class="view-start" id="view-start">
+        <div class="mode-icon-badge" id="mode-icon-badge"></div>
+        <div class="start-scope-pill" id="start-scope-pill">Scope: All Units</div>
+        <h1 class="start-title" id="start-title">Listening Choice</h1>
+        <div class="format-selector" role="group" aria-label="Game Format">
+          <button type="button" class="format-btn active" id="fmt-classic-btn">12 Questions • 3 Lives</button>
+          <button type="button" class="format-btn streak-opt" id="fmt-streak-btn">🔥 Streak Mode • 1 Life</button>
+        </div>
+        <div class="start-hint" id="start-hint">(You can choose your practice scope above)</div>
+        <button type="button" class="primary-cta" id="start-practice-btn">Start Practice</button>
+      </section>
+
+      <!-- SCREEN 2: Listening Choice Quiz View -->
+      <section class="view-choice hidden" id="view-choice">
+        <div class="inner-control-bar">
+          <span class="inner-scope-text" id="choice-scope-text">Scope: All Units</span>
+          <button type="button" class="listen-again-pill" id="choice-listen-btn">Listen Again</button>
+        </div>
+
+        <div class="choice-grid" id="choice-grid"></div>
+
+        <div class="choice-footer-row">
+          <div class="choice-status-msg" id="choice-status-msg">Listen carefully and choose the matching Bopomofo.</div>
+          <button type="button" class="next-green-pill hidden" id="choice-next-btn">Next Question</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: Listen & Build Quiz View -->
+      <section class="view-build hidden" id="view-build">
+        <div class="inner-control-bar">
+          <span class="inner-scope-text" id="build-scope-text">Scope: All Units</span>
+          <button type="button" class="listen-again-pill" id="build-listen-btn">Listen Again</button>
+        </div>
+
+        <div class="build-split">
+          <!-- Left 61% (Top on Mobile): 3 Color-Coded Bopomofo Keypad Cards -->
+          <div class="build-keypad-col">
+            <div class="kb-card kb-card-initials">
+              <div class="kb-card-title" id="kb-title-initials">Initials (21)</div>
+              <div class="kb-grid kb-grid-7x3" id="kb-initials"></div>
+            </div>
+            <div class="kb-card kb-card-medials">
+              <div class="kb-card-title" id="kb-title-medials">Medials (3)</div>
+              <div class="kb-grid kb-grid-3x1" id="kb-medials"></div>
+            </div>
+            <div class="kb-card kb-card-finals">
+              <div class="kb-card-title" id="kb-title-finals">Finals (13)</div>
+              <div class="kb-grid kb-grid-7x2" id="kb-finals"></div>
+            </div>
+          </div>
+
+          <!-- Right 39% (Bottom on Mobile): Blending Stage Card -->
+          <div class="build-stage-col">
+            <div class="build-stage-left">
+              <div class="build-stage-top">
+                <span class="build-stage-label" id="build-stage-label">YOUR ANSWER</span>
+                <button type="button" class="clear-btn" id="build-clear-btn">Clear</button>
+              </div>
+
+              <div class="build-well" id="build-well">
+                <div class="build-well-hint" id="build-well-hint">Tap symbols on the left to build</div>
+                <div class="zhuyin-stack hidden" id="build-zhuyin-stack">
+                  <span class="sym-initial" id="build-slot-i"></span>
+                  <span class="sym-medial" id="build-slot-m"></span>
+                  <span class="sym-final" id="build-slot-f"></span>
+                </div>
+                <div class="card-pinyin hidden" id="build-pinyin-readout"></div>
+              </div>
+            </div>
+
+            <div class="build-stage-right">
+              <div class="build-feedback-text" id="build-feedback-text"></div>
+              <button type="button" class="build-submit-btn" id="build-submit-btn" disabled>Check Answer</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: Result Screen -->
+      <section class="view-result hidden" id="view-result">
+        <div class="result-report-card">
+          <div class="result-top-badge" id="result-top-badge">DONG ZHUYIN — Practice</div>
+          <div class="new-record-pill hidden" id="result-record-badge">🎉 NEW RECORD!</div>
+          <div class="result-icon" id="result-icon">🏆</div>
+          <h2 class="result-title" id="result-title">Mission Complete!</h2>
+          <div class="result-subtitle" id="result-subtitle">All Units • Listening Choice</div>
+
+          <div class="result-stats-grid" id="result-stats-grid">
+            <div class="stat-box">
+              <span class="stat-box-label" id="res-label-1">SCORE</span>
+              <span class="stat-box-val" id="res-score">12 / 12</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label" id="res-label-2">LIVES LEFT</span>
+              <span class="stat-box-val" id="res-lives">❤️❤️❤️</span>
+            </div>
+            <div class="stat-box" id="res-box-3">
+              <span class="stat-box-label" id="res-label-3">TOTAL TIME</span>
+              <span class="stat-box-val time-accent" id="res-time">00:35</span>
+            </div>
+          </div>
+
+          <div class="result-timestamp" id="result-timestamp">Completed on 03/12/2026 at 22:11</div>
+          <button type="button" class="practice-again-btn" id="practice-again-btn">Practice Again</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">DONGWEIXIN@2026</footer>
+  </div>
+
+  <!-- Unit List Modal -->
+  <div class="modal-overlay hidden" id="unit-modal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span class="modal-head-title" id="modal-head-title">Unit List</span>
+        <button type="button" class="modal-close-btn" id="close-unit-modal">Close</button>
+      </div>
+      <div class="modal-scroll-body" id="unit-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Scope Picker Modal -->
+  <div class="modal-overlay hidden" id="scope-modal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span class="modal-head-title" id="scope-modal-title">Select Practice Scope</span>
+        <button type="button" class="modal-close-btn" id="close-scope-modal">Close</button>
+      </div>
+      <div class="modal-scroll-body">
+        <div class="scope-picker-list" id="scope-picker-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Multilingual Dictionary (en, zh-TW, ja, vi)
+    const LANG_STORAGE_KEY = 'dong_zhuyin_lang';
+    const SUPPORTED_LANGS = ['en', 'zh-TW', 'ja', 'vi'];
+
+    const I18N = {
+      en: {
+        pageTitle: 'DONG ZHUYIN — Practice',
+        brandBadge: 'Practice',
+        pinyin: 'Pinyin',
+        pinyinTitle: 'Show or hide Hanyu Pinyin',
+        unitList: 'Unit List',
+        close: 'Close',
+        scopeLabel: 'Scope:',
+        scopeAllBtn: 'All',
+        scopeAllSummary: 'Scope: All Units',
+        scopeUnit1Summary: 'Scope: Unit 1',
+        scopeRangeSummary: k => `Scope: Unit 1 – Unit ${k}`,
+        scopePickerTitle: 'Select Practice Scope',
+        scopePickerTrigger: 'Change (U1–U11) ▾',
+        scopeAllOption: 'All Units (U1 – U11)',
+        scopeCumulativeTag: k => (k === 1 ? 'U1 only' : `U1 – U${k}`),
+        shortScopeAll: 'All Units',
+        shortScopeUnit1: 'Unit 1',
+        shortScopeRange: k => `Unit 1 – Unit ${k}`,
+        tabChoice: 'Listening Choice',
+        tabBuild: 'Listen & Build',
+        fmtClassic: '12 Questions • 3 Lives',
+        fmtStreak: '🔥 Streak Mode • 1 Life',
+        startHint: '(You can choose your practice scope above)',
+        startPractice: 'Start Practice',
+        listenAgain: 'Listen Again',
+        choicePrompt: 'Listen carefully and choose the matching Bopomofo.',
+        correct: 'Correct!',
+        wrongChoice: 'Not quite!',
+        wrongBuild: ans => `Not quite! Answer: ${ans}`,
+        nextQuestion: 'Next Question',
+        initialsTitle: 'Initials (21)',
+        medialsTitle: 'Medials (3)',
+        finalsTitle: 'Finals (13)',
+        yourAnswer: 'YOUR ANSWER',
+        clear: 'Clear',
+        buildHint: 'Tap symbols to build',
+        checkAnswer: 'Check Answer',
+        questionCounter: n => `Question ${n} / 12`,
+        streakCounter: (s, b) => `🔥 Streak: ${s} | Best: ${b}`,
+        newRecord: '🎉 NEW RECORD!',
+        resMissionComplete: 'Mission Complete!',
+        resOutOfLives: 'Out of Lives!',
+        resNewBestStreak: 'New Best Streak!',
+        resStreakEnded: 'Streak Ended!',
+        resStreakSub: (scope, mode) => `${scope} • ${mode} (Streak Mode)`,
+        resClassicSub: (scope, mode) => `${scope} • ${mode}`,
+        labelScore: 'SCORE',
+        labelLivesLeft: 'LIVES LEFT',
+        labelTotalTime: 'TOTAL TIME',
+        labelFinalStreak: 'FINAL STREAK',
+        labelBestStreak: 'BEST STREAK',
+        completedAt: (dd, mm, yyyy, hh, min) => `Completed on ${dd}/${mm}/${yyyy} at ${hh}:${min}`,
+        practiceAgain: 'Practice Again'
+      },
+      'zh-TW': {
+        pageTitle: 'DONG ZHUYIN — 練習',
+        brandBadge: '練習',
+        pinyin: '拼音',
+        pinyinTitle: '顯示或隱藏漢語拼音',
+        unitList: '單元一覽',
+        close: '關閉',
+        scopeLabel: '範圍：',
+        scopeAllBtn: '全部',
+        scopeAllSummary: '範圍：全部單元',
+        scopeUnit1Summary: '範圍：第 1 單元',
+        scopeRangeSummary: k => `範圍：第 1 – ${k} 單元`,
+        scopePickerTitle: '選擇練習範圍',
+        scopePickerTrigger: '選擇單元 (U1–U11) ▾',
+        scopeAllOption: '全部單元 (U1 – U11)',
+        scopeCumulativeTag: k => (k === 1 ? '僅 U1' : `U1 – U${k}`),
+        shortScopeAll: '全部單元',
+        shortScopeUnit1: '第 1 單元',
+        shortScopeRange: k => `第 1 – ${k} 單元`,
+        tabChoice: '聽力選擇',
+        tabBuild: '聽音拼寫',
+        fmtClassic: '12 題 • 3 顆愛心',
+        fmtStreak: '🔥 連勝模式 • 1 顆愛心',
+        startHint: '（可在上方選擇練習範圍）',
+        startPractice: '開始練習',
+        listenAgain: '再聽一次',
+        choicePrompt: '仔細聽發音，選出正確的注音符號。',
+        correct: '答對了！',
+        wrongChoice: '答錯了！',
+        wrongBuild: ans => `答錯了！正確答案：${ans}`,
+        nextQuestion: '下一題',
+        initialsTitle: '聲母 (21)',
+        medialsTitle: '介音 (3)',
+        finalsTitle: '韻母 (13)',
+        yourAnswer: '你的答案',
+        clear: '清除',
+        buildHint: '點擊符號拼出讀音',
+        checkAnswer: '檢查答案',
+        questionCounter: n => `第 ${n} / 12 題`,
+        streakCounter: (s, b) => `🔥 連勝：${s} | 最高：${b}`,
+        newRecord: '🎉 打破最高紀錄！',
+        resMissionComplete: '練習完成！',
+        resOutOfLives: '愛心用完了！',
+        resNewBestStreak: '刷新最高連勝！',
+        resStreakEnded: '連勝結束！',
+        resStreakSub: (scope, mode) => `${scope} • ${mode}（連勝模式）`,
+        resClassicSub: (scope, mode) => `${scope} • ${mode}`,
+        labelScore: '得分',
+        labelLivesLeft: '剩餘愛心',
+        labelTotalTime: '總花費時間',
+        labelFinalStreak: '本次連勝',
+        labelBestStreak: '歷史最高',
+        completedAt: (dd, mm, yyyy, hh, min) => `完成時間：${yyyy}/${mm}/${dd} ${hh}:${min}`,
+        practiceAgain: '再練一次'
+      },
+      ja: {
+        pageTitle: 'DONG ZHUYIN — 練習',
+        brandBadge: '練習',
+        pinyin: 'ピンイン',
+        pinyinTitle: 'ピンインの表示／非表示',
+        unitList: '単元一覧',
+        close: '閉じる',
+        scopeLabel: '範囲：',
+        scopeAllBtn: 'すべて',
+        scopeAllSummary: '範囲：全単元',
+        scopeUnit1Summary: '範囲：単元 1',
+        scopeRangeSummary: k => `範囲：単元 1 – ${k}`,
+        scopePickerTitle: '練習範囲を選択',
+        scopePickerTrigger: '単元変更 (U1–U11) ▾',
+        scopeAllOption: '全単元 (U1 – U11)',
+        scopeCumulativeTag: k => (k === 1 ? 'U1 のみ' : `U1 – U${k}`),
+        shortScopeAll: '全単元',
+        shortScopeUnit1: '単元 1',
+        shortScopeRange: k => `単元 1 – ${k}`,
+        tabChoice: 'リスニング選択',
+        tabBuild: '聞いて組み立て',
+        fmtClassic: '12 問 • ライフ 3',
+        fmtStreak: '🔥 連続モード • ライフ 1',
+        startHint: '（上のボタンから練習範囲を選べます）',
+        startPractice: '練習を始める',
+        listenAgain: 'もう一度聞く',
+        choicePrompt: '音声をよく聞いて、正しい注音符号を選んでください。',
+        correct: '正解！',
+        wrongChoice: '不正解です。',
+        wrongBuild: ans => `不正解！正解：${ans}`,
+        nextQuestion: '次の問題',
+        initialsTitle: '声母 (21)',
+        medialsTitle: '介音 (3)',
+        finalsTitle: '韻母 (13)',
+        yourAnswer: 'あなたの回答',
+        clear: 'クリア',
+        buildHint: '記号をタップして組み立て',
+        checkAnswer: '答え合わせ',
+        questionCounter: n => `第 ${n} / 12 問`,
+        streakCounter: (s, b) => `🔥 連続：${s} | 最高：${b}`,
+        newRecord: '🎉 新記録達成！',
+        resMissionComplete: 'ミッション完了！',
+        resOutOfLives: 'ライフがなくなりました！',
+        resNewBestStreak: '最高連続記録を更新！',
+        resStreakEnded: '連続記録終了！',
+        resStreakSub: (scope, mode) => `${scope} • ${mode}（連続モード）`,
+        resClassicSub: (scope, mode) => `${scope} • ${mode}`,
+        labelScore: 'スコア',
+        labelLivesLeft: '残りライフ',
+        labelTotalTime: '合計時間',
+        labelFinalStreak: '今回の連続記録',
+        labelBestStreak: '自己ベスト',
+        completedAt: (dd, mm, yyyy, hh, min) => `完了日時：${yyyy}/${mm}/${dd} ${hh}:${min}`,
+        practiceAgain: 'もう一度練習する'
+      },
+      vi: {
+        pageTitle: 'DONG ZHUYIN — Luyện tập',
+        brandBadge: 'Luyện tập',
+        pinyin: 'Pinyin',
+        pinyinTitle: 'Hiện hoặc ẩn Pinyin',
+        unitList: 'Danh sách bài',
+        close: 'Đóng',
+        scopeLabel: 'Phạm vi:',
+        scopeAllBtn: 'Tất cả',
+        scopeAllSummary: 'Phạm vi: Tất cả bài',
+        scopeUnit1Summary: 'Phạm vi: Bài 1',
+        scopeRangeSummary: k => `Phạm vi: Bài 1 – Bài ${k}`,
+        scopePickerTitle: 'Chọn phạm vi luyện tập',
+        scopePickerTrigger: 'Chọn bài (U1–U11) ▾',
+        scopeAllOption: 'Tất cả bài (U1 – U11)',
+        scopeCumulativeTag: k => (k === 1 ? 'Chỉ U1' : `U1 – U${k}`),
+        shortScopeAll: 'Tất cả bài',
+        shortScopeUnit1: 'Bài 1',
+        shortScopeRange: k => `Bài 1 – Bài ${k}`,
+        tabChoice: 'Nghe chọn đáp án',
+        tabBuild: 'Nghe và ghép âm',
+        fmtClassic: '12 câu • 3 mạng',
+        fmtStreak: '🔥 Chế độ chuỗi • 1 mạng',
+        startHint: '(Bạn có thể chọn phạm vi luyện tập ở trên)',
+        startPractice: 'Bắt đầu luyện tập',
+        listenAgain: 'Nghe lại',
+        choicePrompt: 'Hãy nghe kỹ và chọn ký hiệu Chú Âm tương ứng.',
+        correct: 'Chính xác!',
+        wrongChoice: 'Chưa đúng rồi!',
+        wrongBuild: ans => `Chưa đúng! Đáp án: ${ans}`,
+        nextQuestion: 'Câu tiếp theo',
+        initialsTitle: 'Thanh mẫu (21)',
+        medialsTitle: 'Giới âm (3)',
+        finalsTitle: 'Vận mẫu (13)',
+        yourAnswer: 'CÂU TRẢ LỜI',
+        clear: 'Xóa',
+        buildHint: 'Chạm ký hiệu để ghép',
+        checkAnswer: 'Kiểm tra',
+        questionCounter: n => `Câu ${n} / 12`,
+        streakCounter: (s, b) => `🔥 Chuỗi: ${s} | Kỷ lục: ${b}`,
+        newRecord: '🎉 KỶ LỤC MỚI!',
+        resMissionComplete: 'Hoàn thành!',
+        resOutOfLives: 'Hết mạng rồi!',
+        resNewBestStreak: 'Kỷ lục chuỗi mới!',
+        resStreakEnded: 'Kết thúc chuỗi!',
+        resStreakSub: (scope, mode) => `${scope} • ${mode} (Chế độ chuỗi)`,
+        resClassicSub: (scope, mode) => `${scope} • ${mode}`,
+        labelScore: 'ĐIỂM SỐ',
+        labelLivesLeft: 'MẠNG CÒN LẠI',
+        labelTotalTime: 'TỔNG THỜI GIAN',
+        labelFinalStreak: 'CHUỖI ĐẠT ĐƯỢC',
+        labelBestStreak: 'KỶ LỤC CAO NHẤT',
+        completedAt: (dd, mm, yyyy, hh, min) => `Hoàn thành lúc ${hh}:${min} ngày ${dd}/${mm}/${yyyy}`,
+        practiceAgain: 'Luyện tập lại'
+      }
+    };
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      } catch (e) {}
+
+      const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'en'];
+
+      for (const raw of candidates) {
+        const code = String(raw || '').toLowerCase();
+        if (code.startsWith('zh')) return 'zh-TW';
+        if (code.startsWith('ja')) return 'ja';
+        if (code.startsWith('vi')) return 'vi';
+        if (code.startsWith('en')) return 'en';
+      }
+      return 'en';
+    }
+
+    function t() {
+      return I18N[state.lang] || I18N.en;
+    }
+
+    const INITIALS = [
+      'ㄅ', 'ㄆ', 'ㄇ', 'ㄈ', 'ㄉ', 'ㄊ', 'ㄋ',
+      'ㄌ', 'ㄍ', 'ㄎ', 'ㄏ', 'ㄐ', 'ㄑ', 'ㄒ',
+      'ㄓ', 'ㄔ', 'ㄕ', 'ㄖ', 'ㄗ', 'ㄘ', 'ㄙ'
+    ];
+    const MEDIALS = ['ㄧ', 'ㄨ', 'ㄩ'];
+    const FINALS = [
+      'ㄚ', 'ㄛ', 'ㄜ', 'ㄝ', 'ㄞ', 'ㄟ', 'ㄠ',
+      'ㄡ', 'ㄢ', 'ㄣ', 'ㄤ', 'ㄥ', 'ㄦ'
+    ];
+
+    // Only these 7 initials exist as standalone syllables in Mandarin
+    const SYLLABIC_INITIALS = ['ㄓ', 'ㄔ', 'ㄕ', 'ㄖ', 'ㄗ', 'ㄘ', 'ㄙ'];
+
+    const SINGLE_SLUG = {
+      'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f',
+      'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l',
+      'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h',
+      'ㄐ': 'j', 'ㄑ': 'q', 'ㄒ': 'x',
+      'ㄓ': 'zhi', 'ㄔ': 'chi', 'ㄕ': 'shi', 'ㄖ': 'ri',
+      'ㄗ': 'zi', 'ㄘ': 'ci', 'ㄙ': 'si',
+      'ㄧ': 'yi', 'ㄨ': 'wu', 'ㄩ': 'yu',
+      'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'ee', 'ㄝ': 'e',
+      'ㄞ': 'ai', 'ㄟ': 'ei', 'ㄠ': 'ao', 'ㄡ': 'ou',
+      'ㄢ': 'an', 'ㄣ': 'en', 'ㄤ': 'ang', 'ㄥ': 'eng', 'ㄦ': 'er'
+    };
+
+    const UNITS = [
+      { id: 1, label: 'U1 ㄚㄧㄨㄞㄠ', symbols: ['ㄚ', 'ㄧ', 'ㄨ', 'ㄞ', 'ㄠ'] },
+      { id: 2, label: 'U2 ㄅㄉㄆㄊ', symbols: ['ㄅ', 'ㄉ', 'ㄆ', 'ㄊ'] },
+      { id: 3, label: 'U3 ㄛㄜㄝㄡㄟ', symbols: ['ㄛ', 'ㄜ', 'ㄝ', 'ㄡ', 'ㄟ'] },
+      { id: 4, label: 'U4 ㄏㄎㄍ', symbols: ['ㄏ', 'ㄎ', 'ㄍ'] },
+      { id: 5, label: 'U5 ㄢㄣㄤㄥ', symbols: ['ㄢ', 'ㄣ', 'ㄤ', 'ㄥ'] },
+      { id: 6, label: 'U6 ㄙㄘㄗ', symbols: ['ㄙ', 'ㄘ', 'ㄗ'] },
+      { id: 7, label: 'U7 ㄕㄔㄓ', symbols: ['ㄕ', 'ㄔ', 'ㄓ'] },
+      { id: 8, label: 'U8 ㄒㄑㄐ', symbols: ['ㄒ', 'ㄑ', 'ㄐ'] },
+      { id: 9, label: 'U9 ㄇㄋㄈㄌ', symbols: ['ㄇ', 'ㄋ', 'ㄈ', 'ㄌ'] },
+      { id: 10, label: 'U10 ㄩ', symbols: ['ㄩ'] },
+      { id: 11, label: 'U11 ㄖㄦ', symbols: ['ㄖ', 'ㄦ'] }
+    ];
+
+    const BLENDED_LIST = [
+      // Zero-initial blends (22)
+      ['', 'ㄧ', 'ㄚ', 'ya'], ['', 'ㄧ', 'ㄞ', 'yai'], ['', 'ㄧ', 'ㄠ', 'yao'],
+      ['', 'ㄧ', 'ㄛ', 'yo'], ['', 'ㄧ', 'ㄝ', 'ye'], ['', 'ㄧ', 'ㄡ', 'you'],
+      ['', 'ㄧ', 'ㄢ', 'yan'], ['', 'ㄧ', 'ㄣ', 'yin'], ['', 'ㄧ', 'ㄤ', 'yang'], ['', 'ㄧ', 'ㄥ', 'ying'],
+      ['', 'ㄨ', 'ㄚ', 'wa'], ['', 'ㄨ', 'ㄞ', 'wai'], ['', 'ㄨ', 'ㄛ', 'wo'], ['', 'ㄨ', 'ㄟ', 'wei'],
+      ['', 'ㄨ', 'ㄢ', 'wan'], ['', 'ㄨ', 'ㄣ', 'wen'], ['', 'ㄨ', 'ㄤ', 'wang'], ['', 'ㄨ', 'ㄥ', 'weng'],
+      ['', 'ㄩ', 'ㄝ', 'yue'], ['', 'ㄩ', 'ㄢ', 'yuan'], ['', 'ㄩ', 'ㄣ', 'yun'], ['', 'ㄩ', 'ㄥ', 'yong'],
+
+      // ㄅ (16)
+      ['ㄅ', '', 'ㄚ', 'ba'], ['ㄅ', 'ㄧ', '', 'bi'], ['ㄅ', 'ㄨ', '', 'bu'],
+      ['ㄅ', '', 'ㄞ', 'bai'], ['ㄅ', '', 'ㄠ', 'bao'], ['ㄅ', 'ㄧ', 'ㄠ', 'biao'],
+      ['ㄅ', '', 'ㄛ', 'bo'], ['ㄅ', 'ㄧ', 'ㄝ', 'bie'], ['ㄅ', '', 'ㄟ', 'bei'],
+      ['ㄅ', '', 'ㄢ', 'ban'], ['ㄅ', 'ㄧ', 'ㄢ', 'bian'], ['ㄅ', '', 'ㄣ', 'ben'],
+      ['ㄅ', 'ㄧ', 'ㄣ', 'bin'], ['ㄅ', '', 'ㄤ', 'bang'], ['ㄅ', '', 'ㄥ', 'beng'], ['ㄅ', 'ㄧ', 'ㄥ', 'bing'],
+
+      // ㄆ (17)
+      ['ㄆ', '', 'ㄚ', 'pa'], ['ㄆ', 'ㄧ', '', 'pi'], ['ㄆ', 'ㄨ', '', 'pu'],
+      ['ㄆ', '', 'ㄞ', 'pai'], ['ㄆ', '', 'ㄠ', 'pao'], ['ㄆ', 'ㄧ', 'ㄠ', 'piao'],
+      ['ㄆ', '', 'ㄛ', 'po'], ['ㄆ', 'ㄧ', 'ㄝ', 'pie'], ['ㄆ', '', 'ㄡ', 'pou'], ['ㄆ', '', 'ㄟ', 'pei'],
+      ['ㄆ', '', 'ㄢ', 'pan'], ['ㄆ', 'ㄧ', 'ㄢ', 'pian'], ['ㄆ', '', 'ㄣ', 'pen'],
+      ['ㄆ', 'ㄧ', 'ㄣ', 'pin'], ['ㄆ', '', 'ㄤ', 'pang'], ['ㄆ', '', 'ㄥ', 'peng'], ['ㄆ', 'ㄧ', 'ㄥ', 'ping'],
+
+      // ㄇ (19)
+      ['ㄇ', '', 'ㄚ', 'ma'], ['ㄇ', 'ㄧ', '', 'mi'], ['ㄇ', 'ㄨ', '', 'mu'],
+      ['ㄇ', '', 'ㄞ', 'mai'], ['ㄇ', '', 'ㄠ', 'mao'], ['ㄇ', 'ㄧ', 'ㄠ', 'miao'],
+      ['ㄇ', '', 'ㄛ', 'mo'], ['ㄇ', '', 'ㄜ', 'me'], ['ㄇ', 'ㄧ', 'ㄝ', 'mie'],
+      ['ㄇ', '', 'ㄡ', 'mou'], ['ㄇ', 'ㄧ', 'ㄡ', 'miu'], ['ㄇ', '', 'ㄟ', 'mei'],
+      ['ㄇ', '', 'ㄢ', 'man'], ['ㄇ', 'ㄧ', 'ㄢ', 'mian'], ['ㄇ', '', 'ㄣ', 'men'],
+      ['ㄇ', 'ㄧ', 'ㄣ', 'min'], ['ㄇ', '', 'ㄤ', 'mang'], ['ㄇ', '', 'ㄥ', 'meng'], ['ㄇ', 'ㄧ', 'ㄥ', 'ming'],
+
+      // ㄈ (9)
+      ['ㄈ', '', 'ㄚ', 'fa'], ['ㄈ', 'ㄨ', '', 'fu'], ['ㄈ', '', 'ㄛ', 'fo'],
+      ['ㄈ', '', 'ㄡ', 'fou'], ['ㄈ', '', 'ㄟ', 'fei'], ['ㄈ', '', 'ㄢ', 'fan'],
+      ['ㄈ', '', 'ㄣ', 'fen'], ['ㄈ', '', 'ㄤ', 'fang'], ['ㄈ', '', 'ㄥ', 'feng'],
+
+      // ㄉ (21)
+      ['ㄉ', '', 'ㄚ', 'da'], ['ㄉ', 'ㄧ', '', 'di'], ['ㄉ', 'ㄨ', '', 'du'],
+      ['ㄉ', '', 'ㄞ', 'dai'], ['ㄉ', '', 'ㄠ', 'dao'], ['ㄉ', 'ㄧ', 'ㄠ', 'diao'],
+      ['ㄉ', '', 'ㄜ', 'de'], ['ㄉ', 'ㄨ', 'ㄛ', 'duo'], ['ㄉ', 'ㄧ', 'ㄝ', 'die'],
+      ['ㄉ', '', 'ㄡ', 'dou'], ['ㄉ', 'ㄧ', 'ㄡ', 'diu'], ['ㄉ', '', 'ㄟ', 'dei'], ['ㄉ', 'ㄨ', 'ㄟ', 'dui'],
+      ['ㄉ', '', 'ㄢ', 'dan'], ['ㄉ', 'ㄧ', 'ㄢ', 'dian'], ['ㄉ', 'ㄨ', 'ㄢ', 'duan'], ['ㄉ', 'ㄨ', 'ㄣ', 'dun'],
+      ['ㄉ', '', 'ㄤ', 'dang'], ['ㄉ', '', 'ㄥ', 'deng'], ['ㄉ', 'ㄧ', 'ㄥ', 'ding'], ['ㄉ', 'ㄨ', 'ㄥ', 'dong'],
+
+      // ㄊ (19)
+      ['ㄊ', '', 'ㄚ', 'ta'], ['ㄊ', 'ㄧ', '', 'ti'], ['ㄊ', 'ㄨ', '', 'tu'],
+      ['ㄊ', '', 'ㄞ', 'tai'], ['ㄊ', '', 'ㄠ', 'tao'], ['ㄊ', 'ㄧ', 'ㄠ', 'tiao'],
+      ['ㄊ', '', 'ㄜ', 'te'], ['ㄊ', 'ㄨ', 'ㄛ', 'tuo'], ['ㄊ', 'ㄧ', 'ㄝ', 'tie'],
+      ['ㄊ', '', 'ㄡ', 'tou'], ['ㄊ', 'ㄨ', 'ㄟ', 'tui'],
+      ['ㄊ', '', 'ㄢ', 'tan'], ['ㄊ', 'ㄧ', 'ㄢ', 'tian'], ['ㄊ', 'ㄨ', 'ㄢ', 'tuan'], ['ㄊ', 'ㄨ', 'ㄣ', 'tun'],
+      ['ㄊ', '', 'ㄤ', 'tang'], ['ㄊ', '', 'ㄥ', 'teng'], ['ㄊ', 'ㄧ', 'ㄥ', 'ting'], ['ㄊ', 'ㄨ', 'ㄥ', 'tong'],
+
+      // ㄋ (24)
+      ['ㄋ', '', 'ㄚ', 'na'], ['ㄋ', 'ㄧ', '', 'ni'], ['ㄋ', 'ㄨ', '', 'nu'], ['ㄋ', 'ㄩ', '', 'nv'],
+      ['ㄋ', '', 'ㄞ', 'nai'], ['ㄋ', '', 'ㄠ', 'nao'], ['ㄋ', 'ㄧ', 'ㄠ', 'niao'],
+      ['ㄋ', '', 'ㄜ', 'ne'], ['ㄋ', 'ㄨ', 'ㄛ', 'nuo'], ['ㄋ', 'ㄧ', 'ㄝ', 'nie'], ['ㄋ', 'ㄩ', 'ㄝ', 'nve'],
+      ['ㄋ', '', 'ㄡ', 'nou'], ['ㄋ', 'ㄧ', 'ㄡ', 'niu'], ['ㄋ', '', 'ㄟ', 'nei'],
+      ['ㄋ', '', 'ㄢ', 'nan'], ['ㄋ', 'ㄧ', 'ㄢ', 'nian'], ['ㄋ', 'ㄨ', 'ㄢ', 'nuan'],
+      ['ㄋ', '', 'ㄣ', 'nen'], ['ㄋ', 'ㄧ', 'ㄣ', 'nin'],
+      ['ㄋ', '', 'ㄤ', 'nang'], ['ㄋ', 'ㄧ', 'ㄤ', 'niang'],
+      ['ㄋ', '', 'ㄥ', 'neng'], ['ㄋ', 'ㄧ', 'ㄥ', 'ning'], ['ㄋ', 'ㄨ', 'ㄥ', 'nong'],
+
+      // ㄌ (27)
+      ['ㄌ', '', 'ㄚ', 'la'], ['ㄌ', 'ㄧ', '', 'li'], ['ㄌ', 'ㄨ', '', 'lu'], ['ㄌ', 'ㄩ', '', 'lv'],
+      ['ㄌ', 'ㄧ', 'ㄚ', 'lia'], ['ㄌ', '', 'ㄞ', 'lai'], ['ㄌ', '', 'ㄠ', 'lao'], ['ㄌ', 'ㄧ', 'ㄠ', 'liao'],
+      ['ㄌ', '', 'ㄛ', 'lo'], ['ㄌ', '', 'ㄜ', 'le'], ['ㄌ', 'ㄨ', 'ㄛ', 'luo'],
+      ['ㄌ', 'ㄧ', 'ㄝ', 'lie'], ['ㄌ', 'ㄩ', 'ㄝ', 'lve'],
+      ['ㄌ', '', 'ㄡ', 'lou'], ['ㄌ', 'ㄧ', 'ㄡ', 'liu'], ['ㄌ', '', 'ㄟ', 'lei'],
+      ['ㄌ', '', 'ㄢ', 'lan'], ['ㄌ', 'ㄧ', 'ㄢ', 'lian'], ['ㄌ', 'ㄨ', 'ㄢ', 'luan'], ['ㄌ', 'ㄩ', 'ㄢ', 'lvan'],
+      ['ㄌ', 'ㄧ', 'ㄣ', 'lin'], ['ㄌ', 'ㄨ', 'ㄣ', 'lun'],
+      ['ㄌ', '', 'ㄤ', 'lang'], ['ㄌ', 'ㄧ', 'ㄤ', 'liang'],
+      ['ㄌ', '', 'ㄥ', 'leng'], ['ㄌ', 'ㄧ', 'ㄥ', 'ling'], ['ㄌ', 'ㄨ', 'ㄥ', 'long'],
+
+      // ㄍ (19)
+      ['ㄍ', '', 'ㄚ', 'ga'], ['ㄍ', 'ㄨ', '', 'gu'], ['ㄍ', 'ㄨ', 'ㄚ', 'gua'],
+      ['ㄍ', '', 'ㄞ', 'gai'], ['ㄍ', 'ㄨ', 'ㄞ', 'guai'], ['ㄍ', '', 'ㄠ', 'gao'],
+      ['ㄍ', '', 'ㄜ', 'ge'], ['ㄍ', 'ㄨ', 'ㄛ', 'guo'], ['ㄍ', '', 'ㄡ', 'gou'],
+      ['ㄍ', '', 'ㄟ', 'gei'], ['ㄍ', 'ㄨ', 'ㄟ', 'gui'],
+      ['ㄍ', '', 'ㄢ', 'gan'], ['ㄍ', 'ㄨ', 'ㄢ', 'guan'], ['ㄍ', '', 'ㄣ', 'gen'], ['ㄍ', 'ㄨ', 'ㄣ', 'gun'],
+      ['ㄍ', '', 'ㄤ', 'gang'], ['ㄍ', 'ㄨ', 'ㄤ', 'guang'], ['ㄍ', '', 'ㄥ', 'geng'], ['ㄍ', 'ㄨ', 'ㄥ', 'gong'],
+
+      // ㄎ (18)
+      ['ㄎ', '', 'ㄚ', 'ka'], ['ㄎ', 'ㄨ', '', 'ku'], ['ㄎ', 'ㄨ', 'ㄚ', 'kua'],
+      ['ㄎ', '', 'ㄞ', 'kai'], ['ㄎ', 'ㄨ', 'ㄞ', 'kuai'], ['ㄎ', '', 'ㄠ', 'kao'],
+      ['ㄎ', '', 'ㄜ', 'ke'], ['ㄎ', 'ㄨ', 'ㄛ', 'kuo'], ['ㄎ', '', 'ㄡ', 'kou'], ['ㄎ', 'ㄨ', 'ㄟ', 'kui'],
+      ['ㄎ', '', 'ㄢ', 'kan'], ['ㄎ', 'ㄨ', 'ㄢ', 'kuan'], ['ㄎ', '', 'ㄣ', 'ken'], ['ㄎ', 'ㄨ', 'ㄣ', 'kun'],
+      ['ㄎ', '', 'ㄤ', 'kang'], ['ㄎ', 'ㄨ', 'ㄤ', 'kuang'], ['ㄎ', '', 'ㄥ', 'keng'], ['ㄎ', 'ㄨ', 'ㄥ', 'kong'],
+
+      // ㄏ (19)
+      ['ㄏ', '', 'ㄚ', 'ha'], ['ㄏ', 'ㄨ', '', 'hu'], ['ㄏ', 'ㄨ', 'ㄚ', 'hua'],
+      ['ㄏ', '', 'ㄞ', 'hai'], ['ㄏ', 'ㄨ', 'ㄞ', 'huai'], ['ㄏ', '', 'ㄠ', 'hao'],
+      ['ㄏ', '', 'ㄜ', 'he'], ['ㄏ', 'ㄨ', 'ㄛ', 'huo'], ['ㄏ', '', 'ㄡ', 'hou'],
+      ['ㄏ', '', 'ㄟ', 'hei'], ['ㄏ', 'ㄨ', 'ㄟ', 'hui'],
+      ['ㄏ', '', 'ㄢ', 'han'], ['ㄏ', 'ㄨ', 'ㄢ', 'huan'], ['ㄏ', '', 'ㄣ', 'hen'], ['ㄏ', 'ㄨ', 'ㄣ', 'hun'],
+      ['ㄏ', '', 'ㄤ', 'hang'], ['ㄏ', 'ㄨ', 'ㄤ', 'huang'], ['ㄏ', '', 'ㄥ', 'heng'], ['ㄏ', 'ㄨ', 'ㄥ', 'hong'],
+
+      // ㄐ (14)
+      ['ㄐ', 'ㄧ', '', 'ji'], ['ㄐ', 'ㄧ', 'ㄚ', 'jia'], ['ㄐ', 'ㄧ', 'ㄠ', 'jiao'],
+      ['ㄐ', 'ㄧ', 'ㄝ', 'jie'], ['ㄐ', 'ㄧ', 'ㄡ', 'jiu'], ['ㄐ', 'ㄧ', 'ㄢ', 'jian'],
+      ['ㄐ', 'ㄧ', 'ㄣ', 'jin'], ['ㄐ', 'ㄧ', 'ㄤ', 'jiang'], ['ㄐ', 'ㄧ', 'ㄥ', 'jing'],
+      ['ㄐ', 'ㄩ', '', 'ju'], ['ㄐ', 'ㄩ', 'ㄝ', 'jue'], ['ㄐ', 'ㄩ', 'ㄢ', 'juan'],
+      ['ㄐ', 'ㄩ', 'ㄣ', 'jun'], ['ㄐ', 'ㄩ', 'ㄥ', 'jiong'],
+
+      // ㄑ (14)
+      ['ㄑ', 'ㄧ', '', 'qi'], ['ㄑ', 'ㄧ', 'ㄚ', 'qia'], ['ㄑ', 'ㄧ', 'ㄠ', 'qiao'],
+      ['ㄑ', 'ㄧ', 'ㄝ', 'qie'], ['ㄑ', 'ㄧ', 'ㄡ', 'qiu'], ['ㄑ', 'ㄧ', 'ㄢ', 'qian'],
+      ['ㄑ', 'ㄧ', 'ㄣ', 'qin'], ['ㄑ', 'ㄧ', 'ㄤ', 'qiang'], ['ㄑ', 'ㄧ', 'ㄥ', 'qing'],
+      ['ㄑ', 'ㄩ', '', 'qu'], ['ㄑ', 'ㄩ', 'ㄝ', 'que'], ['ㄑ', 'ㄩ', 'ㄢ', 'quan'],
+      ['ㄑ', 'ㄩ', 'ㄣ', 'qun'], ['ㄑ', 'ㄩ', 'ㄥ', 'qiong'],
+
+      // ㄒ (14)
+      ['ㄒ', 'ㄧ', '', 'xi'], ['ㄒ', 'ㄧ', 'ㄚ', 'xia'], ['ㄒ', 'ㄧ', 'ㄠ', 'xiao'],
+      ['ㄒ', 'ㄧ', 'ㄝ', 'xie'], ['ㄒ', 'ㄧ', 'ㄡ', 'xiu'], ['ㄒ', 'ㄧ', 'ㄢ', 'xian'],
+      ['ㄒ', 'ㄧ', 'ㄣ', 'xin'], ['ㄒ', 'ㄧ', 'ㄤ', 'xiang'], ['ㄒ', 'ㄧ', 'ㄥ', 'xing'],
+      ['ㄒ', 'ㄩ', '', 'xu'], ['ㄒ', 'ㄩ', 'ㄝ', 'xue'], ['ㄒ', 'ㄩ', 'ㄢ', 'xuan'],
+      ['ㄒ', 'ㄩ', 'ㄣ', 'xun'], ['ㄒ', 'ㄩ', 'ㄥ', 'xiong'],
+
+      // ㄓ (19)
+      ['ㄓ', '', 'ㄚ', 'zha'], ['ㄓ', 'ㄨ', '', 'zhu'], ['ㄓ', 'ㄨ', 'ㄚ', 'zhua'],
+      ['ㄓ', '', 'ㄞ', 'zhai'], ['ㄓ', 'ㄨ', 'ㄞ', 'zhuai'], ['ㄓ', '', 'ㄠ', 'zhao'],
+      ['ㄓ', '', 'ㄜ', 'zhe'], ['ㄓ', 'ㄨ', 'ㄛ', 'zhuo'], ['ㄓ', '', 'ㄡ', 'zhou'],
+      ['ㄓ', '', 'ㄟ', 'zhei'], ['ㄓ', 'ㄨ', 'ㄟ', 'zhui'],
+      ['ㄓ', '', 'ㄢ', 'zhan'], ['ㄓ', 'ㄨ', 'ㄢ', 'zhuan'], ['ㄓ', '', 'ㄣ', 'zhen'], ['ㄓ', 'ㄨ', 'ㄣ', 'zhun'],
+      ['ㄓ', '', 'ㄤ', 'zhang'], ['ㄓ', 'ㄨ', 'ㄤ', 'zhuang'], ['ㄓ', '', 'ㄥ', 'zheng'], ['ㄓ', 'ㄨ', 'ㄥ', 'zhong'],
+
+      // ㄔ (18)
+      ['ㄔ', '', 'ㄚ', 'cha'], ['ㄔ', 'ㄨ', '', 'chu'], ['ㄔ', 'ㄨ', 'ㄚ', 'chua'],
+      ['ㄔ', '', 'ㄞ', 'chai'], ['ㄔ', 'ㄨ', 'ㄞ', 'chuai'], ['ㄔ', '', 'ㄠ', 'chao'],
+      ['ㄔ', '', 'ㄜ', 'che'], ['ㄔ', 'ㄨ', 'ㄛ', 'chuo'], ['ㄔ', '', 'ㄡ', 'chou'], ['ㄔ', 'ㄨ', 'ㄟ', 'chui'],
+      ['ㄔ', '', 'ㄢ', 'chan'], ['ㄔ', 'ㄨ', 'ㄢ', 'chuan'], ['ㄔ', '', 'ㄣ', 'chen'], ['ㄔ', 'ㄨ', 'ㄣ', 'chun'],
+      ['ㄔ', '', 'ㄤ', 'chang'], ['ㄔ', 'ㄨ', 'ㄤ', 'chuang'], ['ㄔ', '', 'ㄥ', 'cheng'], ['ㄔ', 'ㄨ', 'ㄥ', 'chong'],
+
+      // ㄕ (18)
+      ['ㄕ', '', 'ㄚ', 'sha'], ['ㄕ', 'ㄨ', '', 'shu'], ['ㄕ', 'ㄨ', 'ㄚ', 'shua'],
+      ['ㄕ', '', 'ㄞ', 'shai'], ['ㄕ', 'ㄨ', 'ㄞ', 'shuai'], ['ㄕ', '', 'ㄠ', 'shao'],
+      ['ㄕ', '', 'ㄜ', 'she'], ['ㄕ', 'ㄨ', 'ㄛ', 'shuo'], ['ㄕ', '', 'ㄡ', 'shou'],
+      ['ㄕ', '', 'ㄟ', 'shei'], ['ㄕ', 'ㄨ', 'ㄟ', 'shui'],
+      ['ㄕ', '', 'ㄢ', 'shan'], ['ㄕ', 'ㄨ', 'ㄢ', 'shuan'], ['ㄕ', '', 'ㄣ', 'shen'], ['ㄕ', 'ㄨ', 'ㄣ', 'shun'],
+      ['ㄕ', '', 'ㄤ', 'shang'], ['ㄕ', 'ㄨ', 'ㄤ', 'shuang'], ['ㄕ', '', 'ㄥ', 'sheng'],
+
+      // ㄖ (13)
+      ['ㄖ', 'ㄨ', '', 'ru'], ['ㄖ', '', 'ㄠ', 'rao'], ['ㄖ', '', 'ㄜ', 're'],
+      ['ㄖ', 'ㄨ', 'ㄛ', 'ruo'], ['ㄖ', '', 'ㄡ', 'rou'], ['ㄖ', 'ㄨ', 'ㄟ', 'rui'],
+      ['ㄖ', '', 'ㄢ', 'ran'], ['ㄖ', 'ㄨ', 'ㄢ', 'ruan'], ['ㄖ', '', 'ㄣ', 'ren'], ['ㄖ', 'ㄨ', 'ㄣ', 'run'],
+      ['ㄖ', '', 'ㄤ', 'rang'], ['ㄖ', '', 'ㄥ', 'reng'], ['ㄖ', 'ㄨ', 'ㄥ', 'rong'],
+
+      // ㄗ (16)
+      ['ㄗ', '', 'ㄚ', 'za'], ['ㄗ', 'ㄨ', '', 'zu'], ['ㄗ', '', 'ㄞ', 'zai'], ['ㄗ', '', 'ㄠ', 'zao'],
+      ['ㄗ', '', 'ㄜ', 'ze'], ['ㄗ', 'ㄨ', 'ㄛ', 'zuo'], ['ㄗ', '', 'ㄡ', 'zou'],
+      ['ㄗ', '', 'ㄟ', 'zei'], ['ㄗ', 'ㄨ', 'ㄟ', 'zui'],
+      ['ㄗ', '', 'ㄢ', 'zan'], ['ㄗ', 'ㄨ', 'ㄢ', 'zuan'], ['ㄗ', '', 'ㄣ', 'zen'], ['ㄗ', 'ㄨ', 'ㄣ', 'zun'],
+      ['ㄗ', '', 'ㄤ', 'zang'], ['ㄗ', '', 'ㄥ', 'zeng'], ['ㄗ', 'ㄨ', 'ㄥ', 'zong'],
+
+      // ㄘ (15)
+      ['ㄘ', '', 'ㄚ', 'ca'], ['ㄘ', 'ㄨ', '', 'cu'], ['ㄘ', '', 'ㄞ', 'cai'], ['ㄘ', '', 'ㄠ', 'cao'],
+      ['ㄘ', '', 'ㄜ', 'ce'], ['ㄘ', 'ㄨ', 'ㄛ', 'cuo'], ['ㄘ', '', 'ㄡ', 'cou'], ['ㄘ', 'ㄨ', 'ㄟ', 'cui'],
+      ['ㄘ', '', 'ㄢ', 'can'], ['ㄘ', 'ㄨ', 'ㄢ', 'cuan'], ['ㄘ', '', 'ㄣ', 'cen'], ['ㄘ', 'ㄨ', 'ㄣ', 'cun'],
+      ['ㄘ', '', 'ㄤ', 'cang'], ['ㄘ', '', 'ㄥ', 'ceng'], ['ㄘ', 'ㄨ', 'ㄥ', 'cong'],
+
+      // ㄙ (15)
+      ['ㄙ', '', 'ㄚ', 'sa'], ['ㄙ', 'ㄨ', '', 'su'], ['ㄙ', '', 'ㄞ', 'sai'], ['ㄙ', '', 'ㄠ', 'sao'],
+      ['ㄙ', '', 'ㄜ', 'se'], ['ㄙ', 'ㄨ', 'ㄛ', 'suo'], ['ㄙ', '', 'ㄡ', 'sou'], ['ㄙ', 'ㄨ', 'ㄟ', 'sui'],
+      ['ㄙ', '', 'ㄢ', 'san'], ['ㄙ', 'ㄨ', 'ㄢ', 'suan'], ['ㄙ', '', 'ㄣ', 'sen'], ['ㄙ', 'ㄨ', 'ㄣ', 'sun'],
+      ['ㄙ', '', 'ㄤ', 'sang'], ['ㄙ', '', 'ㄥ', 'seng'], ['ㄙ', 'ㄨ', 'ㄥ', 'song']
+    ];
+
+    const SYMBOL_UNIT = {};
+    UNITS.forEach(u => {
+      u.symbols.forEach(s => { SYMBOL_UNIT[s] = u.id; });
+    });
+
+    const ALL_ITEMS = [];
+    const VALID_MAP = new Map();
+
+    function formatPinyin(key, slug) {
+      if (key === '||ㄜ') return 'e';
+      if (key === '||ㄝ') return 'ê';
+      if (key === '|ㄩ|') return 'yu / ü';
+      return slug.replace(/v/g, 'ü');
+    }
+
+    function registerSyllable(i, m, f, slug) {
+      const key = `${i}|${m}|${f}`;
+      const syms = [i, m, f].filter(Boolean);
+      const maxUnit = Math.max(...syms.map(s => SYMBOL_UNIT[s] || 1));
+      const item = {
+        key,
+        i,
+        m,
+        f,
+        zhuyin: syms.join(''),
+        slug,
+        pinyin: formatPinyin(key, slug),
+        unit: maxUnit
+      };
+      ALL_ITEMS.push(item);
+      VALID_MAP.set(key, item);
+    }
+
+    // 7 syllabic initials + 3 medials + 13 finals + 385 blended = 408 valid syllables
+    SYLLABIC_INITIALS.forEach(i => registerSyllable(i, '', '', SINGLE_SLUG[i]));
+    MEDIALS.forEach(m => registerSyllable('', m, '', SINGLE_SLUG[m]));
+    FINALS.forEach(f => registerSyllable('', '', f, SINGLE_SLUG[f]));
+    BLENDED_LIST.forEach(([i, m, f, slug]) => registerSyllable(i, m, f, slug));
+
+    // Syllable Audio Player
+    let syllableAudio = null;
+
+    function stopSyllableAudio() {
+      if (syllableAudio) {
+        syllableAudio.onerror = null;
+        syllableAudio.pause();
+        syllableAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playSyllable(slug, zhuyinText) {
+      stopSyllableAudio();
+      const candidates = [`audio/${slug}.wav`, `audio/${slug}.mp3`];
+      let idx = 0;
+      const audio = new Audio();
+      syllableAudio = audio;
+
+      const tryNext = () => {
+        if (syllableAudio !== audio) return;
+        if (idx >= candidates.length) {
+          speakFallback(zhuyinText);
+          return;
+        }
+        audio.src = candidates[idx++];
+        audio.load();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(err => {
+            if (err && err.name === 'NotAllowedError') speakFallback(zhuyinText);
+          });
+        }
+      };
+
+      audio.onerror = tryNext;
+      tryNext();
+    }
+
+    // Dedicated SFX Engine (audio/correct.wav, audio/incorrect.wav + built-in victory/gameover jingles)
+    const sfxAudio = new Audio();
+
+    function buildToneWavUrl(notes) {
+      const sampleRate = 22050;
+      let totalSamples = 0;
+      notes.forEach(n => { totalSamples += Math.floor(sampleRate * n.dur); });
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, totalSamples * 2, true);
+
+      let offset = 44;
+      notes.forEach(n => {
+        const count = Math.floor(sampleRate * n.dur);
+        for (let s = 0; s < count; s++) {
+          const t = s / sampleRate;
+          const progress = s / count;
+          const freq = n.freq + (n.slide || 0) * progress;
+          const env = Math.min(1, s / (sampleRate * 0.012)) * Math.pow(1 - progress, 0.85);
+          const wave = Math.sin(2 * Math.PI * freq * t) * 0.7 + Math.sin(4 * Math.PI * freq * t) * 0.25;
+          const sample = Math.max(-1, Math.min(1, wave * env * 0.65));
+          view.setInt16(offset, sample * 32767, true);
+          offset += 2;
+        }
+      });
+
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    const VICTORY_WAV_URL = buildToneWavUrl([
+      { freq: 523.25, dur: 0.11 },
+      { freq: 659.25, dur: 0.11 },
+      { freq: 783.99, dur: 0.11 },
+      { freq: 1046.50, dur: 0.34 }
+    ]);
+
+    const FAIL_WAV_URL = buildToneWavUrl([
+      { freq: 329.63, dur: 0.14 },
+      { freq: 311.13, dur: 0.14 },
+      { freq: 293.66, dur: 0.14 },
+      { freq: 277.18, dur: 0.38, slide: -24 }
+    ]);
+
+    function playSfx(type) {
+      sfxAudio.pause();
+      sfxAudio.currentTime = 0;
+      if (type === 'correct') {
+        sfxAudio.src = 'audio/correct.wav';
+      } else if (type === 'incorrect') {
+        sfxAudio.src = 'audio/incorrect.wav';
+      } else if (type === 'victory') {
+        sfxAudio.src = VICTORY_WAV_URL;
+      } else if (type === 'gameover') {
+        sfxAudio.src = FAIL_WAV_URL;
+      }
+      sfxAudio.load();
+      const p = sfxAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    // Quiz State
+    const BEST_STREAK_KEYS = {
+      choice: 'dong_zhuyin_best_streak_choice',
+      build: 'dong_zhuyin_best_streak_build'
+    };
+
+    function loadBestStreak(mode) {
+      try {
+        const val = parseInt(localStorage.getItem(BEST_STREAK_KEYS[mode]) || '0', 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function saveBestStreak(mode, val) {
+      try {
+        localStorage.setItem(BEST_STREAK_KEYS[mode], String(val));
+      } catch (e) {}
+    }
+
+    const state = {
+      lang: detectInitialLanguage(),
+      mode: 'choice',        // 'choice' | 'build'
+      gameFormat: 'classic', // 'classic' | 'streak'
+      scopeMaxUnit: 11,      // 1..11 (11 = All)
+      showPinyin: false,
+      inSession: false,
+      questions: [],
+      qIndex: 0,
+      score: 0,
+      lives: 3,
+      bestStreaks: {
+        choice: loadBestStreak('choice'),
+        build: loadBestStreak('build')
+      },
+      isNewRecord: false,
+      answered: false,
+      lastAnswerCorrect: false,
+      lastResultCompletedAll: false,
+      lastResultElapsedMs: 0,
+      lastResultDate: null,
+      startTimeMs: null,
+      transitionTimer: null,
+      build: { i: '', m: '', f: '' }
+    };
+
+    function getCurrentBestStreak() {
+      return state.bestStreaks[state.mode] || 0;
+    }
+
+    function getPool() {
+      return ALL_ITEMS.filter(item => item.unit <= state.scopeMaxUnit);
+    }
+
+    function getScopeSummary() {
+      const tr = t();
+      if (state.scopeMaxUnit === 11) return tr.scopeAllSummary;
+      if (state.scopeMaxUnit === 1) return tr.scopeUnit1Summary;
+      return tr.scopeRangeSummary(state.scopeMaxUnit);
+    }
+
+    function getShortScopeLabel() {
+      const tr = t();
+      if (state.scopeMaxUnit === 11) return tr.shortScopeAll;
+      if (state.scopeMaxUnit === 1) return tr.shortScopeUnit1;
+      return tr.shortScopeRange(state.scopeMaxUnit);
+    }
+
+    function applyLanguage(newLang, savePref) {
+      if (!SUPPORTED_LANGS.includes(newLang)) newLang = 'en';
+      state.lang = newLang;
+      document.documentElement.lang = newLang;
+      document.getElementById('lang-select').value = newLang;
+
+      if (savePref) {
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, newLang);
+        } catch (e) {}
+      }
+
+      const tr = t();
+      document.title = tr.pageTitle;
+      document.getElementById('brand-badge').textContent = tr.brandBadge;
+      document.getElementById('pinyin-label-text').textContent = tr.pinyin;
+      document.getElementById('pinyin-pill-label').title = tr.pinyinTitle;
+      document.getElementById('unit-list-btn').textContent = tr.unitList;
+
+      document.getElementById('tab-choice').textContent = tr.tabChoice;
+      document.getElementById('tab-build').textContent = tr.tabBuild;
+      document.getElementById('start-title').textContent =
+        state.mode === 'choice' ? tr.tabChoice : tr.tabBuild;
+
+      document.getElementById('fmt-classic-btn').textContent = tr.fmtClassic;
+      document.getElementById('fmt-streak-btn').textContent = tr.fmtStreak;
+      document.getElementById('start-hint').textContent = tr.startHint;
+      document.getElementById('start-practice-btn').textContent = tr.startPractice;
+
+      document.getElementById('choice-listen-btn').textContent = tr.listenAgain;
+      document.getElementById('build-listen-btn').textContent = tr.listenAgain;
+      document.getElementById('choice-next-btn').textContent = tr.nextQuestion;
+
+      document.getElementById('kb-title-initials').textContent = tr.initialsTitle;
+      document.getElementById('kb-title-medials').textContent = tr.medialsTitle;
+      document.getElementById('kb-title-finals').textContent = tr.finalsTitle;
+      document.getElementById('build-stage-label').textContent = tr.yourAnswer;
+      document.getElementById('build-clear-btn').textContent = tr.clear;
+      document.getElementById('build-well-hint').textContent = tr.buildHint;
+      document.getElementById('build-submit-btn').textContent =
+        state.answered ? tr.nextQuestion : tr.checkAnswer;
+
+      document.getElementById('result-top-badge').textContent = tr.pageTitle;
+      document.getElementById('result-record-badge').textContent = tr.newRecord;
+      document.getElementById('practice-again-btn').textContent = tr.practiceAgain;
+
+      document.getElementById('modal-head-title').textContent = tr.unitList;
+      document.getElementById('close-unit-modal').textContent = tr.close;
+      document.getElementById('scope-modal-title').textContent = tr.scopePickerTitle;
+      document.getElementById('close-scope-modal').textContent = tr.close;
+      document.getElementById('scope-mobile-btn-label').textContent = tr.scopePickerTrigger;
+
+      renderScopeChips();
+
+      if (state.inSession) {
+        updateHeaderStatus();
+        const cur = state.questions[state.qIndex];
+        if (state.mode === 'choice') {
+          const msg = document.getElementById('choice-status-msg');
+          if (!state.answered) {
+            msg.textContent = tr.choicePrompt;
+          } else {
+            msg.textContent = state.lastAnswerCorrect ? tr.correct : tr.wrongChoice;
+          }
+        } else if (state.mode === 'build' && state.answered && cur) {
+          const fb = document.getElementById('build-feedback-text');
+          fb.textContent = state.lastAnswerCorrect ? tr.correct : tr.wrongBuild(cur.zhuyin);
+        }
+      } else {
+        resetHeaderToStart();
+        if (!document.getElementById('view-result').classList.contains('hidden')) {
+          renderResultScreen(state.lastResultCompletedAll, state.lastResultElapsedMs, state.lastResultDate);
+        }
+      }
+    }
+
+    function updateModeIcon() {
+      const badge = document.getElementById('mode-icon-badge');
+      if (state.mode === 'choice') {
+        badge.innerHTML = `
+          <svg width="78" height="60" viewBox="0 0 78 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 31C13 13 65 13 65 31" stroke="#4f46e5" stroke-width="3.4" stroke-linecap="round"/>
+            <rect x="8.5" y="26" width="6.5" height="15" rx="3.2" fill="#4f46e5"/>
+            <rect x="63" y="26" width="6.5" height="15" rx="3.2" fill="#4f46e5"/>
+            <rect x="18.5" y="25" width="12.5" height="18" rx="3.5" fill="#ffffff" stroke="#818cf8" stroke-width="1.3"/>
+            <text x="24.75" y="37.8" text-anchor="middle" fill="#312e81" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄅ</text>
+            <rect x="32.75" y="25" width="12.5" height="18" rx="3.5" fill="#ffffff" stroke="#818cf8" stroke-width="1.3"/>
+            <text x="39" y="37.8" text-anchor="middle" fill="#4f46e5" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄆ</text>
+            <rect x="47" y="25" width="12.5" height="18" rx="3.5" fill="#ffffff" stroke="#818cf8" stroke-width="1.3"/>
+            <text x="53.25" y="37.8" text-anchor="middle" fill="#312e81" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄇ</text>
+          </svg>
+        `;
+      } else {
+        badge.innerHTML = `
+          <svg width="78" height="60" viewBox="0 0 78 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 22C15.5 26 15.5 34 18 38" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12.5 18C9 24.5 9 35.5 12.5 42" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M60 22C62.5 26 62.5 34 60 38" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M65.5 18C69 24.5 69 35.5 65.5 42" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="27" y="6" width="24" height="14" rx="3.5" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+            <text x="39" y="16.8" text-anchor="middle" fill="#312e81" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄉ</text>
+            <rect x="27" y="23" width="24" height="14" rx="3.5" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+            <text x="39" y="33.8" text-anchor="middle" fill="#4f46e5" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄨ</text>
+            <rect x="27" y="40" width="24" height="14" rx="3.5" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+            <text x="39" y="50.8" text-anchor="middle" fill="#312e81" font-size="10.8" font-weight="800" font-family="PingFang TC, Microsoft JhengHei, sans-serif">ㄥ</text>
+          </svg>
+        `;
+      }
+    }
+
+    function showView(viewId) {
+      ['view-start', 'view-choice', 'view-build', 'view-result'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function renderScopeChips() {
+      const tr = t();
+      const row = document.getElementById('scope-row');
+      row.innerHTML = '';
+
+      const label = document.createElement('span');
+      label.className = 'scope-label';
+      label.textContent = tr.scopeLabel;
+      row.appendChild(label);
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'scope-pill' + (state.scopeMaxUnit === 11 ? ' active' : '');
+      allBtn.textContent = tr.scopeAllBtn;
+      allBtn.addEventListener('click', () => selectScope(11));
+      row.appendChild(allBtn);
+
+      UNITS.forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = state.scopeMaxUnit < 11 && u.id <= state.scopeMaxUnit;
+        btn.className = 'scope-pill' + (isActive ? ' active' : '');
+        btn.textContent = u.label;
+        btn.addEventListener('click', () => selectScope(u.id));
+        row.appendChild(btn);
+      });
+
+      const summary = getScopeSummary();
+      document.getElementById('start-scope-pill').textContent = summary;
+      document.getElementById('choice-scope-text').textContent = summary;
+      document.getElementById('build-scope-text').textContent = summary;
+      document.getElementById('scope-mobile-text').textContent = summary;
+    }
+
+    function renderScopePickerModal() {
+      const tr = t();
+      const list = document.getElementById('scope-picker-list');
+      list.innerHTML = '';
+
+      const allOpt = document.createElement('button');
+      allOpt.type = 'button';
+      allOpt.className = 'scope-picker-opt' + (state.scopeMaxUnit === 11 ? ' selected' : '');
+      allOpt.innerHTML = `<span>${tr.scopeAllOption}</span><span class="scope-picker-tag">${state.scopeMaxUnit === 11 ? '✓' : ''}</span>`;
+      allOpt.addEventListener('click', () => {
+        document.getElementById('scope-modal').classList.add('hidden');
+        selectScope(11);
+      });
+      list.appendChild(allOpt);
+
+      UNITS.forEach(u => {
+        const isSelected = state.scopeMaxUnit === u.id;
+        const isInRange = state.scopeMaxUnit < 11 && u.id < state.scopeMaxUnit;
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'scope-picker-opt' + (isSelected ? ' selected' : isInRange ? ' in-range' : '');
+        const tagText = isSelected ? `✓ ${tr.scopeCumulativeTag(u.id)}` : tr.scopeCumulativeTag(u.id);
+        opt.innerHTML = `<span>${u.label}</span><span class="scope-picker-tag">${tagText}</span>`;
+        opt.addEventListener('click', () => {
+          document.getElementById('scope-modal').classList.add('hidden');
+          selectScope(u.id);
+        });
+        list.appendChild(opt);
+      });
+    }
+
+    function returnToStartScreen() {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      stopSyllableAudio();
+      state.inSession = false;
+      state.answered = false;
+      resetHeaderToStart();
+      showView('view-start');
+    }
+
+    function selectScope(maxUnit) {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      stopSyllableAudio();
+      state.scopeMaxUnit = maxUnit;
+      state.inSession = false;
+      state.answered = false;
+      renderScopeChips();
+      resetHeaderToStart();
+      showView('view-start');
+    }
+
+    function switchMode(newMode) {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      stopSyllableAudio();
+      state.mode = newMode;
+      state.inSession = false;
+      state.answered = false;
+      const tr = t();
+      document.getElementById('tab-choice').classList.toggle('active', newMode === 'choice');
+      document.getElementById('tab-build').classList.toggle('active', newMode === 'build');
+      document.getElementById('start-title').textContent =
+        newMode === 'choice' ? tr.tabChoice : tr.tabBuild;
+      updateModeIcon();
+      resetHeaderToStart();
+      showView('view-start');
+    }
+
+    function switchGameFormat(newFormat) {
+      state.gameFormat = newFormat;
+      document.getElementById('fmt-classic-btn').classList.toggle('active', newFormat === 'classic');
+      document.getElementById('fmt-streak-btn').classList.toggle('active', newFormat === 'streak');
+      resetHeaderToStart();
+    }
+
+    function resetHeaderToStart() {
+      const tr = t();
+      if (state.gameFormat === 'streak') {
+        document.getElementById('question-counter').textContent = tr.streakCounter(0, getCurrentBestStreak());
+        document.getElementById('hearts-display').textContent = '❤️';
+      } else {
+        document.getElementById('question-counter').textContent = tr.questionCounter(1);
+        document.getElementById('hearts-display').textContent = '❤️❤️❤️';
+      }
+      document.getElementById('progress-fill').style.width = '0%';
+    }
+
+    function returnToStartMenu() {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      stopSyllableAudio();
+      state.inSession = false;
+      resetHeaderToStart();
+      showView('view-start');
+    }
+
+    function updateHeaderStatus() {
+      const tr = t();
+      if (state.gameFormat === 'streak') {
+        const best = getCurrentBestStreak();
+        document.getElementById('question-counter').textContent = tr.streakCounter(state.score, best);
+        document.getElementById('hearts-display').textContent = state.lives > 0 ? '❤️' : '🤍';
+        const pct = Math.min(100, (state.score / Math.max(10, best || 10)) * 100);
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+      } else {
+        const qNum = Math.min(state.qIndex + 1, 12);
+        document.getElementById('question-counter').textContent = tr.questionCounter(qNum);
+        const hearts = '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, 3 - state.lives));
+        document.getElementById('hearts-display').textContent = hearts;
+        const pct = (state.qIndex / 12) * 100;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickNextStreakQuestion(pool, prevItem) {
+      if (pool.length === 1) return pool[0];
+      const candidates = prevItem ? pool.filter(it => it.key !== prevItem.key) : pool;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function startPractice() {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      const pool = getPool();
+
+      if (state.gameFormat === 'streak') {
+        state.questions = [pickNextStreakQuestion(pool, null)];
+        state.qIndex = 0;
+        state.score = 0;
+        state.lives = 1;
+        state.isNewRecord = false;
+      } else {
+        const picked = [];
+        while (picked.length < 12) {
+          const batch = shuffle(pool);
+          for (const item of batch) {
+            if (picked.length < 12) {
+              if (picked.length === 0 || picked[picked.length - 1].key !== item.key || pool.length === 1) {
+                picked.push(item);
+              }
+            }
+          }
+        }
+        state.questions = picked;
+        state.qIndex = 0;
+        state.score = 0;
+        state.lives = 3;
+        state.isNewRecord = false;
+      }
+
+      state.inSession = true;
+      state.startTimeMs = state.gameFormat === 'classic' ? Date.now() : null;
+      loadCurrentQuestion(true);
+    }
+
+    function loadCurrentQuestion(autoPlay) {
+      state.answered = false;
+      state.lastAnswerCorrect = false;
+      updateHeaderStatus();
+      const current = state.questions[state.qIndex];
+
+      if (state.mode === 'choice') {
+        showView('view-choice');
+        renderChoiceQuestion(current);
+      } else {
+        showView('view-build');
+        renderBuildQuestion();
+      }
+
+      if (autoPlay) {
+        playSyllable(current.slug, current.zhuyin);
+      }
+    }
+
+    // SCREEN 2: Listening Choice
+    function renderChoiceQuestion(target) {
+      const tr = t();
+      const pool = getPool();
+      const distractors = shuffle(pool.filter(item => item.key !== target.key)).slice(0, 3);
+      const options = shuffle([target, ...distractors]);
+
+      const grid = document.getElementById('choice-grid');
+      grid.innerHTML = '';
+
+      options.forEach(opt => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'choice-card';
+        card.dataset.key = opt.key;
+
+        const stack = document.createElement('div');
+        stack.className = 'zhuyin-stack';
+
+        if (opt.i) {
+          const sI = document.createElement('span');
+          sI.className = 'sym-initial';
+          sI.textContent = opt.i;
+          stack.appendChild(sI);
+        }
+        if (opt.m) {
+          const sM = document.createElement('span');
+          sM.className = 'sym-medial';
+          sM.textContent = opt.m;
+          stack.appendChild(sM);
+        }
+        if (opt.f) {
+          const sF = document.createElement('span');
+          sF.className = 'sym-final';
+          sF.textContent = opt.f;
+          stack.appendChild(sF);
+        }
+
+        card.appendChild(stack);
+
+        if (state.showPinyin) {
+          const py = document.createElement('span');
+          py.className = 'card-pinyin';
+          py.textContent = opt.pinyin;
+          card.appendChild(py);
+        }
+
+        card.addEventListener('click', () => handleChoiceSelect(card, opt, target));
+        grid.appendChild(card);
+      });
+
+      const msg = document.getElementById('choice-status-msg');
+      msg.textContent = tr.choicePrompt;
+      msg.className = 'choice-status-msg';
+      document.getElementById('choice-next-btn').classList.add('hidden');
+    }
+
+    function handleChoiceSelect(clickedCard, chosen, target) {
+      if (state.answered) return;
+      state.answered = true;
+      const tr = t();
+
+      const isCorrect = chosen.key === target.key;
+      state.lastAnswerCorrect = isCorrect;
+
+      const cards = document.querySelectorAll('#choice-grid .choice-card');
+      cards.forEach(c => {
+        c.disabled = true;
+        if (c.dataset.key === target.key) {
+          c.classList.add('correct');
+        }
+      });
+
+      const msg = document.getElementById('choice-status-msg');
+      if (isCorrect) {
+        state.score++;
+        if (state.gameFormat === 'streak' && state.score > getCurrentBestStreak()) {
+          state.bestStreaks[state.mode] = state.score;
+          state.isNewRecord = true;
+          saveBestStreak(state.mode, state.score);
+        }
+        msg.textContent = tr.correct;
+        msg.className = 'choice-status-msg ok';
+        playSfx('correct');
+      } else {
+        state.lives--;
+        clickedCard.classList.add('wrong');
+        msg.textContent = tr.wrongChoice;
+        msg.className = 'choice-status-msg bad';
+        playSfx('incorrect');
+      }
+
+      updateHeaderStatus();
+      handlePostAnswer('choice');
+    }
+
+    // SCREEN 3: Listen & Build
+    function renderBuildQuestion() {
+      const tr = t();
+      state.build = { i: '', m: '', f: '' };
+      const fb = document.getElementById('build-feedback-text');
+      fb.textContent = '';
+      fb.className = 'build-feedback-text';
+
+      const btn = document.getElementById('build-submit-btn');
+      btn.textContent = tr.checkAnswer;
+      btn.classList.remove('next-mode');
+      btn.disabled = true;
+
+      renderBuildKeypad();
+      renderBuildStage();
+    }
+
+    function renderBuildKeypad() {
+      const renderGroup = (containerId, list, slotKey) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        list.forEach(sym => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kb-btn';
+          btn.textContent = sym;
+          const unlocked = (SYMBOL_UNIT[sym] || 1) <= state.scopeMaxUnit;
+          if (state.build[slotKey] === sym) btn.classList.add('active');
+          btn.disabled = !unlocked || state.answered;
+          btn.addEventListener('click', () => {
+            if (state.answered) return;
+            playSyllable(SINGLE_SLUG[sym], sym);
+            state.build[slotKey] = state.build[slotKey] === sym ? '' : sym;
+            renderBuildKeypad();
+            renderBuildStage();
+          });
+          container.appendChild(btn);
+        });
+      };
+
+      renderGroup('kb-initials', INITIALS, 'i');
+      renderGroup('kb-medials', MEDIALS, 'm');
+      renderGroup('kb-finals', FINALS, 'f');
+    }
+
+    function renderBuildStage() {
+      const { i, m, f } = state.build;
+      const key = `${i}|${m}|${f}`;
+      const matched = VALID_MAP.get(key);
+      const count = [i, m, f].filter(Boolean).length;
+
+      const well = document.getElementById('build-well');
+      const hint = document.getElementById('build-well-hint');
+      const stack = document.getElementById('build-zhuyin-stack');
+      const pyOut = document.getElementById('build-pinyin-readout');
+      const clearBtn = document.getElementById('build-clear-btn');
+      const submitBtn = document.getElementById('build-submit-btn');
+
+      well.classList.remove('active', 'correct', 'wrong');
+      clearBtn.disabled = count === 0 || state.answered;
+
+      if (count === 0) {
+        hint.classList.remove('hidden');
+        stack.classList.add('hidden');
+        pyOut.classList.add('hidden');
+        if (!state.answered) submitBtn.disabled = true;
+        return;
+      }
+
+      hint.classList.add('hidden');
+      stack.classList.remove('hidden');
+      well.classList.add('active');
+
+      const sI = document.getElementById('build-slot-i');
+      const sM = document.getElementById('build-slot-m');
+      const sF = document.getElementById('build-slot-f');
+
+      sI.textContent = i;
+      sI.classList.toggle('hidden', !i);
+      sM.textContent = m;
+      sM.classList.toggle('hidden', !m);
+      sF.textContent = f;
+      sF.classList.toggle('hidden', !f);
+
+      if (state.showPinyin && matched) {
+        pyOut.textContent = matched.pinyin;
+        pyOut.classList.remove('hidden');
+      } else {
+        pyOut.classList.add('hidden');
+      }
+
+      if (!state.answered) {
+        submitBtn.disabled = !matched;
+      }
+    }
+
+    function handleBuildSubmit() {
+      if (state.answered) {
+        advanceQuestion();
+        return;
+      }
+
+      const { i, m, f } = state.build;
+      const userKey = `${i}|${m}|${f}`;
+      if (!VALID_MAP.has(userKey)) return;
+
+      const tr = t();
+      state.answered = true;
+      renderBuildKeypad();
+      document.getElementById('build-clear-btn').disabled = true;
+
+      const target = state.questions[state.qIndex];
+      const isCorrect = userKey === target.key;
+      state.lastAnswerCorrect = isCorrect;
+
+      const well = document.getElementById('build-well');
+      const fb = document.getElementById('build-feedback-text');
+      const submitBtn = document.getElementById('build-submit-btn');
+
+      well.classList.remove('active');
+      if (isCorrect) {
+        state.score++;
+        if (state.gameFormat === 'streak' && state.score > getCurrentBestStreak()) {
+          state.bestStreaks[state.mode] = state.score;
+          state.isNewRecord = true;
+          saveBestStreak(state.mode, state.score);
+        }
+        well.classList.add('correct');
+        fb.textContent = tr.correct;
+        fb.className = 'build-feedback-text ok';
+        playSfx('correct');
+      } else {
+        state.lives--;
+        well.classList.add('wrong');
+        fb.textContent = tr.wrongBuild(target.zhuyin);
+        fb.className = 'build-feedback-text bad';
+        playSfx('incorrect');
+      }
+
+      updateHeaderStatus();
+      submitBtn.textContent = tr.nextQuestion;
+      submitBtn.classList.add('next-mode');
+      submitBtn.disabled = false;
+
+      handlePostAnswer('build');
+    }
+
+    function handlePostAnswer(mode) {
+      const isOutOfLives = state.lives <= 0;
+      const isLastQuestion = state.gameFormat === 'classic' && state.qIndex >= 11;
+
+      if (isOutOfLives || isLastQuestion) {
+        if (mode === 'choice') {
+          document.getElementById('choice-next-btn').classList.add('hidden');
+        } else {
+          document.getElementById('build-submit-btn').disabled = true;
+        }
+        state.transitionTimer = setTimeout(() => {
+          state.transitionTimer = null;
+          finishSession(!isOutOfLives);
+        }, 850);
+      } else if (mode === 'choice') {
+        document.getElementById('choice-next-btn').classList.remove('hidden');
+      }
+    }
+
+    function advanceQuestion() {
+      if (state.lives <= 0) return;
+
+      if (state.gameFormat === 'streak') {
+        const pool = getPool();
+        const prev = state.questions[state.qIndex];
+        state.questions.push(pickNextStreakQuestion(pool, prev));
+        state.qIndex++;
+        loadCurrentQuestion(true);
+      } else if (state.qIndex < 11) {
+        state.qIndex++;
+        loadCurrentQuestion(true);
+      }
+    }
+
+    function formatElapsed(ms) {
+      const totalSec = Math.max(1, Math.round(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatCompletionTimestamp(dateObj) {
+      const tr = t();
+      const now = dateObj || new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return tr.completedAt(dd, mm, yyyy, hh, min);
+    }
+
+    function renderResultScreen(completedAll, elapsedMs, completedDate) {
+      const tr = t();
+      const modeName = state.mode === 'choice' ? tr.tabChoice : tr.tabBuild;
+      const statsGrid = document.getElementById('result-stats-grid');
+      const timeBox = document.getElementById('res-box-3');
+      const recordBadge = document.getElementById('result-record-badge');
+
+      if (state.gameFormat === 'streak') {
+        const best = getCurrentBestStreak();
+        document.getElementById('progress-fill').style.width = '100%';
+        recordBadge.classList.toggle('hidden', !state.isNewRecord);
+        document.getElementById('result-icon').textContent = state.isNewRecord ? '🏆' : '🔥';
+        document.getElementById('result-title').textContent =
+          state.isNewRecord ? tr.resNewBestStreak : tr.resStreakEnded;
+        document.getElementById('result-subtitle').textContent =
+          tr.resStreakSub(getShortScopeLabel(), modeName);
+
+        statsGrid.classList.add('two-cols');
+        timeBox.classList.add('hidden');
+        document.getElementById('res-label-1').textContent = tr.labelFinalStreak;
+        document.getElementById('res-score').textContent = `🔥 ${state.score}`;
+        document.getElementById('res-label-2').textContent = tr.labelBestStreak;
+        document.getElementById('res-lives').textContent = `🏆 ${best}`;
+        document.getElementById('result-timestamp').textContent = formatCompletionTimestamp(completedDate);
+      } else {
+        const elapsed = formatElapsed(elapsedMs);
+        document.getElementById('progress-fill').style.width =
+          completedAll ? '100%' : `${((state.qIndex + 1) / 12) * 100}%`;
+        recordBadge.classList.add('hidden');
+        document.getElementById('result-icon').textContent = completedAll ? '🏆' : '💪';
+        document.getElementById('result-title').textContent =
+          completedAll ? tr.resMissionComplete : tr.resOutOfLives;
+        document.getElementById('result-subtitle').textContent =
+          tr.resClassicSub(getShortScopeLabel(), modeName);
+
+        statsGrid.classList.remove('two-cols');
+        timeBox.classList.remove('hidden');
+        document.getElementById('res-label-1').textContent = tr.labelScore;
+        document.getElementById('res-score').textContent = `${state.score} / 12`;
+        document.getElementById('res-label-2').textContent = tr.labelLivesLeft;
+        const heartsLeft = Math.max(0, state.lives);
+        document.getElementById('res-lives').textContent =
+          '❤️'.repeat(heartsLeft) + '🤍'.repeat(3 - heartsLeft);
+        document.getElementById('res-label-3').textContent = tr.labelTotalTime;
+        document.getElementById('res-time').textContent = elapsed;
+        document.getElementById('result-timestamp').textContent = formatCompletionTimestamp(completedDate);
+      }
+    }
+
+    function finishSession(completedAll) {
+      state.inSession = false;
+      state.lastResultCompletedAll = completedAll;
+      state.lastResultElapsedMs = state.startTimeMs ? Date.now() - state.startTimeMs : 0;
+      state.lastResultDate = new Date();
+
+      renderResultScreen(completedAll, state.lastResultElapsedMs, state.lastResultDate);
+      showView('view-result');
+
+      if (state.gameFormat === 'streak') {
+        const celebrated = state.isNewRecord || state.score >= 5;
+        playSfx(celebrated ? 'victory' : 'gameover');
+      } else {
+        playSfx(completedAll ? 'victory' : 'gameover');
+      }
+    }
+
+    // Unit List Modal
+    function renderUnitModal() {
+      const body = document.getElementById('unit-modal-body');
+      body.innerHTML = '';
+
+      UNITS.forEach(u => {
+        const items = ALL_ITEMS.filter(item => item.unit === u.id);
+        const sec = document.createElement('div');
+        sec.className = 'unit-section';
+
+        const title = document.createElement('div');
+        title.className = 'unit-section-title';
+        title.textContent = u.label;
+        sec.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'unit-chip-list';
+        items.forEach(it => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'unit-syllable-btn';
+
+          const stack = document.createElement('div');
+          stack.className = 'unit-tile-stack';
+
+          if (it.i) {
+            const sI = document.createElement('span');
+            sI.className = 'sym-initial';
+            sI.textContent = it.i;
+            stack.appendChild(sI);
+          }
+          if (it.m) {
+            const sM = document.createElement('span');
+            sM.className = 'sym-medial';
+            sM.textContent = it.m;
+            stack.appendChild(sM);
+          }
+          if (it.f) {
+            const sF = document.createElement('span');
+            sF.className = 'sym-final';
+            sF.textContent = it.f;
+            stack.appendChild(sF);
+          }
+
+          btn.appendChild(stack);
+
+          if (state.showPinyin) {
+            const py = document.createElement('span');
+            py.className = 'unit-tile-pinyin';
+            py.textContent = it.pinyin;
+            btn.appendChild(py);
+          }
+
+          btn.addEventListener('click', () => {
+            playSyllable(it.slug, it.zhuyin);
+            btn.classList.add('playing');
+            setTimeout(() => btn.classList.remove('playing'), 380);
+          });
+          list.appendChild(btn);
+        });
+
+        sec.appendChild(list);
+        body.appendChild(sec);
+      });
+    }
+
+    // Event Bindings
+    document.getElementById('lang-select').addEventListener('change', e => {
+      applyLanguage(e.target.value, true);
+    });
+
+    document.getElementById('tab-choice').addEventListener('click', () => switchMode('choice'));
+    document.getElementById('tab-build').addEventListener('click', () => switchMode('build'));
+    document.getElementById('fmt-classic-btn').addEventListener('click', () => switchGameFormat('classic'));
+    document.getElementById('fmt-streak-btn').addEventListener('click', () => switchGameFormat('streak'));
+    document.getElementById('start-practice-btn').addEventListener('click', startPractice);
+    document.getElementById('practice-again-btn').addEventListener('click', returnToStartMenu);
+
+    document.getElementById('choice-listen-btn').addEventListener('click', () => {
+      const cur = state.questions[state.qIndex];
+      if (cur) playSyllable(cur.slug, cur.zhuyin);
+    });
+
+    document.getElementById('build-listen-btn').addEventListener('click', () => {
+      const cur = state.questions[state.qIndex];
+      if (cur) playSyllable(cur.slug, cur.zhuyin);
+    });
+
+    document.getElementById('choice-next-btn').addEventListener('click', advanceQuestion);
+    document.getElementById('build-submit-btn').addEventListener('click', handleBuildSubmit);
+
+    document.getElementById('build-clear-btn').addEventListener('click', () => {
+      if (state.answered) return;
+      state.build = { i: '', m: '', f: '' };
+      renderBuildKeypad();
+      renderBuildStage();
+    });
+
+    document.getElementById('pinyin-toggle').addEventListener('change', e => {
+      state.showPinyin = e.target.checked;
+      if (state.inSession) {
+        if (state.mode === 'choice') {
+          document.querySelectorAll('#choice-grid .choice-card').forEach(card => {
+            const existing = card.querySelector('.card-pinyin');
+            if (existing) existing.remove();
+            if (state.showPinyin) {
+              const item = VALID_MAP.get(card.dataset.key);
+              if (item) {
+                const py = document.createElement('span');
+                py.className = 'card-pinyin';
+                py.textContent = item.pinyin;
+                card.appendChild(py);
+              }
+            }
+          });
+        } else {
+          renderBuildStage();
+        }
+      }
+    });
+
+    document.getElementById('unit-list-btn').addEventListener('click', () => {
+      renderUnitModal();
+      document.getElementById('unit-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-unit-modal').addEventListener('click', () => {
+      document.getElementById('unit-modal').classList.add('hidden');
+    });
+
+    document.getElementById('unit-modal').addEventListener('click', e => {
+      if (e.target.id === 'unit-modal') {
+        document.getElementById('unit-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('scope-mobile-trigger').addEventListener('click', () => {
+      renderScopePickerModal();
+      document.getElementById('scope-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-scope-modal').addEventListener('click', () => {
+      document.getElementById('scope-modal').classList.add('hidden');
+    });
+
+    document.getElementById('scope-modal').addEventListener('click', e => {
+      if (e.target.id === 'scope-modal') {
+        document.getElementById('scope-modal').classList.add('hidden');
+      }
+    });
+
+    // Initialize
+    updateModeIcon();
+    applyLanguage(state.lang, false);
+    showView('view-start');
+  </script>
+</body>
+</html>
