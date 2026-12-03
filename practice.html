@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DONG ZHUYIN — Practice</title>
+  <meta property="og:title" content="DONG ZHUYIN — Practice" />
+  <meta name="apple-mobile-web-app-title" content="DONG ZHUYIN — Practice" />
+  <meta name="application-name" content="DONG ZHUYIN — Practice" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f6f7fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #0f172a;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 10px 6px;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    /* Top Control Bar */
+    .top-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      font-size: clamp(15px, 2vw, 19px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: clamp(11px, 1.3vw, 13px);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      color: #4f46e5;
+      font-weight: 800;
+    }
+
+    .hearts-display {
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+
+    /* Pinyin Toggle Switch (Default OFF) */
+    .pinyin-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .pinyin-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 30px;
+      height: 16px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .pinyin-toggle input:checked + .toggle-track { background: #4f46e5; }
+    .pinyin-toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(14px); }
+
+    .unit-list-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .unit-list-btn:hover {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #4f46e5;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #4f46e5;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Cumulative Unit Selector Chips */
+    .unit-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .unit-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: clamp(10px, 1.15vw, 12px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .unit-chip:hover {
+      border-color: #818cf8;
+      background: #eef2ff;
+    }
+
+    .unit-chip:active {
+      transform: scale(0.96);
+    }
+
+    /* Cumulative Purple Highlight */
+    .unit-chip.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.24);
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mode-tab {
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .mode-tab:hover {
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+
+    .mode-tab.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Main Workspace Card */
+    .workspace-card {
+      flex: 1;
+      min-height: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Start Gate Screen */
+    .start-gate {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .start-badge {
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .start-title {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .start-rules {
+      font-size: clamp(14px, 1.6vw, 16px);
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    .start-btn {
+      margin-top: 4px;
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 34px;
+      font-size: clamp(16px, 2vw, 18px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .start-btn:hover { background: #4338ca; }
+    .start-btn:active { transform: scale(0.97); }
+
+    /* Active Quiz Container */
+    .quiz-stage {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-stage.visible {
+      display: flex;
+    }
+
+    .prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 6px 12px;
+    }
+
+    .scope-caption {
+      font-size: clamp(11px, 1.3vw, 13px);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .listen-again-btn {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.26);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .listen-again-btn:hover { background: #4338ca; }
+    .listen-again-btn:active { transform: scale(0.96); }
+
+    /* Mode 1: Listening Choice (4 Cards) */
+    .choices-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .choices-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .choice-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      cursor: pointer;
+      min-height: 0;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .choice-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .choice-card:active {
+      transform: scale(0.97);
+    }
+
+    .choice-card.correct {
+      border-color: #10b981;
+      background: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .choice-card.wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.18);
+    }
+
+    .vertical-bopomofo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      font-size: clamp(32px, 5.5vh, 56px);
+      font-weight: 800;
+    }
+
+    .sym-init { color: #ea580c; }
+    .sym-med  { color: #0284c7; }
+    .sym-fin  { color: #16a34a; }
+
+    .card-pinyin {
+      margin-top: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.12);
+      color: #3730a3;
+      font-size: clamp(12px, 1.8vh, 16px);
+      font-weight: 800;
+    }
+
+    /* Mode 2: Listen & Build */
+    .build-workspace {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: row;
+      gap: 8px;
+    }
+
+    .build-workspace.visible {
+      display: flex;
+    }
+
+    .build-keyboard {
+      flex: 0 0 62%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .b-group {
+      border-radius: 10px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      min-height: 0;
+    }
+
+    .b-init { background: #fff7ed; border-color: #fed7aa; flex: 3; }
+    .b-med  { background: #f0f9ff; border-color: #bae6fd; flex: 1.05; }
+    .b-fin  { background: #f0fdf4; border-color: #bbf7d0; flex: 2.05; }
+
+    .b-label {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 0 2px;
+    }
+
+    .b-init .b-label { color: #c2410c; }
+    .b-med .b-label  { color: #0369a1; }
+    .b-fin .b-label  { color: #15803d; }
+
+    .b-grid {
+      display: grid;
+      gap: 3px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .b-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .b-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .b-key {
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: clamp(13px, 2vw, 20px);
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      transition: transform 0.06s ease, background-color 0.1s ease;
+    }
+
+    .b-key:active:not(:disabled) { transform: scale(0.94); }
+    .b-init .b-key.active { background: #ea580c; color: #ffffff; border-color: #c2410c; }
+    .b-med .b-key.active  { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .b-fin .b-key.active  { background: #16a34a; color: #ffffff; border-color: #15803d; }
+    .b-key:disabled { opacity: 0.25; cursor: not-allowed; background: #f1f5f9; }
+
+    .build-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 8px;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .build-stage.correct { border-style: solid; border-color: #10b981; background: #ecfdf5; }
+    .build-stage.wrong   { border-style: solid; border-color: #ef4444; background: #fef2f2; }
+
+    .build-slots {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .build-actions {
+      display: flex;
+      width: 100%;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; color: #0f172a; }
+
+    .btn-primary {
+      flex: 1.4;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: none;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-primary:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+    /* Feedback & Next Bar */
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 38px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .feedback-text {
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .feedback-text.ok  { color: #059669; }
+    .feedback-text.err { color: #dc2626; }
+
+    .next-btn {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+      white-space: nowrap;
+      display: none;
+    }
+
+    .next-btn.visible { display: inline-flex; }
+    .next-btn:hover { background: #047857; }
+
+    /* Screenshot-Ready Final Result Summary Card */
+    .result-screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .result-screen.visible {
+      display: flex;
+    }
+
+    .result-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 42%);
+      border: 2px solid #c7d2fe;
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-card.gameover {
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 42%);
+      border-color: #fecaca;
+      box-shadow: 0 10px 28px rgba(239, 68, 68, 0.12);
+    }
+
+    .result-brand {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #4f46e5;
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .result-card.gameover .result-brand {
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .result-icon {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .result-heading {
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .result-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* 3-Column Stats Grid: Score | Total Time | Lives Left */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: clamp(16px, 2.2vw, 21px);
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.time-highlight {
+      color: #4f46e5;
+    }
+
+    .result-timestamp {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    /* Unit List Study Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-grid {
+      padding: 12px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+    }
+
+    .study-tile {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .study-tile:hover {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .study-tile .vertical-bopomofo {
+      font-size: 20px;
+    }
+
+    .study-tile .card-pinyin {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      line-height: 1;
+      padding-top: 1px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Control Card -->
+    <header class="top-panel">
+      <div class="brand-status-row">
+        <div class="brand-group">
+          <span class="brand-title">DONG ZHUYIN</span>
+          <span class="brand-pill">Practice</span>
+        </div>
+
+        <div class="status-controls">
+          <div class="status-pill">
+            <span id="question-status">Question 1 / 12</span>
+            <span>•</span>
+            <span class="timer-badge" id="live-timer">⏱ 00:00</span>
+            <span>•</span>
+            <span class="hearts-display" id="hearts-display">❤️❤️❤️</span>
+          </div>
+
+          <label class="pinyin-toggle" title="Show or hide Hanyu Pinyin">
+            <span>Pinyin</span>
+            <input type="checkbox" id="pinyin-switch" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <button type="button" class="unit-list-btn" id="unit-list-btn">Unit List</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="unit-chips-wrap" id="unit-chips-wrap"></div>
+    </header>
+
+    <!-- Mode Switch Tabs -->
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tab-choice">Listening Choice</button>
+      <button type="button" class="mode-tab" id="tab-build">Listen &amp; Build</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace-card">
+      <!-- 1. Start Gate -->
+      <section class="start-gate" id="start-gate">
+        <span class="start-badge" id="start-scope-badge">Scope: Unit 1 (10 items)</span>
+        <h2 class="start-title" id="start-mode-title">Listening Choice</h2>
+        <p class="start-rules">12 Questions • 3 Lives</p>
+        <button type="button" class="start-btn" id="start-btn">Start Practice</button>
+      </section>
+
+      <!-- 2. Active Quiz Stage -->
+      <section class="quiz-stage" id="quiz-stage">
+        <div class="prompt-bar">
+          <span class="scope-caption" id="active-scope-caption">Scope: Unit 1</span>
+          <button type="button" class="listen-again-btn" id="listen-again-btn">Listen Again</button>
+        </div>
+
+        <!-- Mode A: Listening Choice -->
+        <div class="choices-grid" id="choices-grid"></div>
+
+        <!-- Mode B: Listen & Build -->
+        <div class="build-workspace" id="build-workspace">
+          <div class="build-keyboard">
+            <div class="b-group b-init">
+              <div class="b-label">Initials (21)</div>
+              <div class="b-grid b-grid-7" id="b-grid-initials"></div>
+            </div>
+            <div class="b-group b-med">
+              <div class="b-label">Medials (3)</div>
+              <div class="b-grid b-grid-3" id="b-grid-medials"></div>
+            </div>
+            <div class="b-group b-fin">
+              <div class="b-label">Finals (13)</div>
+              <div class="b-grid b-grid-7" id="b-grid-finals"></div>
+            </div>
+          </div>
+
+          <div class="build-stage" id="build-stage">
+            <div class="scope-caption">Vertical Syllable</div>
+            <div class="build-slots" id="build-slots">
+              <span style="font-size:12px;color:#94a3b8;font-weight:600;">Tap symbols on left</span>
+            </div>
+            <div class="build-actions">
+              <button type="button" class="btn-secondary" id="build-clear-btn">Clear</button>
+              <button type="button" class="btn-primary" id="build-check-btn" disabled>Check</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-bar">
+          <span class="feedback-text" id="feedback-text">Listen carefully and select the matching Bopomofo.</span>
+          <button type="button" class="next-btn" id="next-btn">Next Question</button>
+        </div>
+      </section>
+
+      <!-- 3. Screenshot-Ready Final Result Screen -->
+      <section class="result-screen" id="result-screen">
+        <div class="result-card" id="result-card">
+          <span class="result-brand">DONG ZHUYIN — Practice</span>
+          <div class="result-icon" id="result-icon">🏆</div>
+          <h2 class="result-heading" id="result-heading">Mission Complete!</h2>
+          <div class="result-meta" id="result-meta">Unit 1 • Listening Choice</div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="stat-score">12 / 12</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Lives Left</span>
+              <span class="stat-value" id="stat-lives">❤️❤️❤️</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Total Time</span>
+              <span class="stat-value time-highlight" id="stat-time">00:45</span>
+            </div>
+          </div>
+
+          <div class="result-timestamp" id="result-timestamp"></div>
+          <button type="button" class="start-btn" id="restart-btn" style="padding:10px 28px;font-size:15px;">Practice Again</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">DONGWEIXIN@2026</footer>
+  </div>
+
+  <!-- Unit List Study Modal -->
+  <div class="modal-backdrop" id="study-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Unit List</span>
+        <button type="button" class="modal-close" id="modal-close">Close</button>
+      </div>
+      <div class="modal-grid" id="modal-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const INITIALS = ['ㄅ','ㄆ','ㄇ','ㄈ','ㄉ','ㄊ','ㄋ','ㄌ','ㄍ','ㄎ','ㄏ','ㄐ','ㄑ','ㄒ','ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ'];
+    const MEDIALS = ['ㄧ','ㄨ','ㄩ'];
+    const FINALS = ['ㄚ','ㄛ','ㄜ','ㄝ','ㄞ','ㄟ','ㄠ','ㄡ','ㄢ','ㄣ','ㄤ','ㄥ','ㄦ'];
+
+    const SINGLE_SLUG = {
+      'ㄅ':'b','ㄆ':'p','ㄇ':'m','ㄈ':'f','ㄉ':'d','ㄊ':'t','ㄋ':'n','ㄌ':'l','ㄍ':'g','ㄎ':'k','ㄏ':'h',
+      'ㄐ':'j','ㄑ':'q','ㄒ':'x','ㄓ':'zhi','ㄔ':'chi','ㄕ':'shi','ㄖ':'ri','ㄗ':'zi','ㄘ':'ci','ㄙ':'si',
+      'ㄧ':'yi','ㄨ':'wu','ㄩ':'yu','ㄚ':'a','ㄛ':'o','ㄜ':'ee','ㄝ':'e','ㄞ':'ai','ㄟ':'ei','ㄠ':'ao',
+      'ㄡ':'ou','ㄢ':'an','ㄣ':'en','ㄤ':'ang','ㄥ':'eng','ㄦ':'er'
+    };
+
+    const BLENDED_LIST = [
+      // Zero-initial blends (22)
+      ['','ㄧ','ㄚ','ya'],['','ㄧ','ㄞ','yai'],['','ㄧ','ㄠ','yao'],['','ㄧ','ㄛ','yo'],['','ㄧ','ㄝ','ye'],['','ㄧ','ㄡ','you'],['','ㄧ','ㄢ','yan'],['','ㄧ','ㄣ','yin'],['','ㄧ','ㄤ','yang'],['','ㄧ','ㄥ','ying'],
+      ['','ㄨ','ㄚ','wa'],['','ㄨ','ㄞ','wai'],['','ㄨ','ㄛ','wo'],['','ㄨ','ㄟ','wei'],['','ㄨ','ㄢ','wan'],['','ㄨ','ㄣ','wen'],['','ㄨ','ㄤ','wang'],['','ㄨ','ㄥ','weng'],
+      ['','ㄩ','ㄝ','yue'],['','ㄩ','ㄢ','yuan'],['','ㄩ','ㄣ','yun'],['','ㄩ','ㄥ','yong'],
+      // ㄅ (16)
+      ['ㄅ','','ㄚ','ba'],['ㄅ','ㄧ','','bi'],['ㄅ','ㄨ','','bu'],['ㄅ','','ㄞ','bai'],['ㄅ','','ㄠ','bao'],['ㄅ','ㄧ','ㄠ','biao'],['ㄅ','','ㄛ','bo'],['ㄅ','ㄧ','ㄝ','bie'],['ㄅ','','ㄟ','bei'],['ㄅ','','ㄢ','ban'],['ㄅ','ㄧ','ㄢ','bian'],['ㄅ','','ㄣ','ben'],['ㄅ','ㄧ','ㄣ','bin'],['ㄅ','','ㄤ','bang'],['ㄅ','','ㄥ','beng'],['ㄅ','ㄧ','ㄥ','bing'],
+      // ㄆ (17)
+      ['ㄆ','','ㄚ','pa'],['ㄆ','ㄧ','','pi'],['ㄆ','ㄨ','','pu'],['ㄆ','','ㄞ','pai'],['ㄆ','','ㄠ','pao'],['ㄆ','ㄧ','ㄠ','piao'],['ㄆ','','ㄛ','po'],['ㄆ','ㄧ','ㄝ','pie'],['ㄆ','','ㄡ','pou'],['ㄆ','','ㄟ','pei'],['ㄆ','','ㄢ','pan'],['ㄆ','ㄧ','ㄢ','pian'],['ㄆ','','ㄣ','pen'],['ㄆ','ㄧ','ㄣ','pin'],['ㄆ','','ㄤ','pang'],['ㄆ','','ㄥ','peng'],['ㄆ','ㄧ','ㄥ','ping'],
+      // ㄇ (19)
+      ['ㄇ','','ㄚ','ma'],['ㄇ','ㄧ','','mi'],['ㄇ','ㄨ','','mu'],['ㄇ','','ㄞ','mai'],['ㄇ','','ㄠ','mao'],['ㄇ','ㄧ','ㄠ','miao'],['ㄇ','','ㄛ','mo'],['ㄇ','','ㄜ','me'],['ㄇ','ㄧ','ㄝ','mie'],['ㄇ','','ㄡ','mou'],['ㄇ','ㄧ','ㄡ','miu'],['ㄇ','','ㄟ','mei'],['ㄇ','','ㄢ','man'],['ㄇ','ㄧ','ㄢ','mian'],['ㄇ','','ㄣ','men'],['ㄇ','ㄧ','ㄣ','min'],['ㄇ','','ㄤ','mang'],['ㄇ','','ㄥ','meng'],['ㄇ','ㄧ','ㄥ','ming'],
+      // ㄈ (9)
+      ['ㄈ','','ㄚ','fa'],['ㄈ','ㄨ','','fu'],['ㄈ','','ㄛ','fo'],['ㄈ','','ㄡ','fou'],['ㄈ','','ㄟ','fei'],['ㄈ','','ㄢ','fan'],['ㄈ','','ㄣ','fen'],['ㄈ','','ㄤ','fang'],['ㄈ','','ㄥ','feng'],
+      // ㄉ (21 - no ㄉㄧㄚ)
+      ['ㄉ','','ㄚ','da'],['ㄉ','ㄧ','','di'],['ㄉ','ㄨ','','du'],['ㄉ','','ㄞ','dai'],['ㄉ','','ㄠ','dao'],['ㄉ','ㄧ','ㄠ','diao'],['ㄉ','','ㄜ','de'],['ㄉ','ㄨ','ㄛ','duo'],['ㄉ','ㄧ','ㄝ','die'],['ㄉ','','ㄡ','dou'],['ㄉ','ㄧ','ㄡ','diu'],['ㄉ','','ㄟ','dei'],['ㄉ','ㄨ','ㄟ','dui'],['ㄉ','','ㄢ','dan'],['ㄉ','ㄧ','ㄢ','dian'],['ㄉ','ㄨ','ㄢ','duan'],['ㄉ','ㄨ','ㄣ','dun'],['ㄉ','','ㄤ','dang'],['ㄉ','','ㄥ','deng'],['ㄉ','ㄧ','ㄥ','ding'],['ㄉ','ㄨ','ㄥ','dong'],
+      // ㄊ (19)
+      ['ㄊ','','ㄚ','ta'],['ㄊ','ㄧ','','ti'],['ㄊ','ㄨ','','tu'],['ㄊ','','ㄞ','tai'],['ㄊ','','ㄠ','tao'],['ㄊ','ㄧ','ㄠ','tiao'],['ㄊ','','ㄜ','te'],['ㄊ','ㄨ','ㄛ','tuo'],['ㄊ','ㄧ','ㄝ','tie'],['ㄊ','','ㄡ','tou'],['ㄊ','ㄨ','ㄟ','tui'],['ㄊ','','ㄢ','tan'],['ㄊ','ㄧ','ㄢ','tian'],['ㄊ','ㄨ','ㄢ','tuan'],['ㄊ','ㄨ','ㄣ','tun'],['ㄊ','','ㄤ','tang'],['ㄊ','','ㄥ','teng'],['ㄊ','ㄧ','ㄥ','ting'],['ㄊ','ㄨ','ㄥ','tong'],
+      // ㄋ (24)
+      ['ㄋ','','ㄚ','na'],['ㄋ','ㄧ','','ni'],['ㄋ','ㄨ','','nu'],['ㄋ','ㄩ','','nv'],['ㄋ','','ㄞ','nai'],['ㄋ','','ㄠ','nao'],['ㄋ','ㄧ','ㄠ','niao'],['ㄋ','','ㄜ','ne'],['ㄋ','ㄨ','ㄛ','nuo'],['ㄋ','ㄧ','ㄝ','nie'],['ㄋ','ㄩ','ㄝ','nve'],['ㄋ','','ㄡ','nou'],['ㄋ','ㄧ','ㄡ','niu'],['ㄋ','','ㄟ','nei'],['ㄋ','','ㄢ','nan'],['ㄋ','ㄧ','ㄢ','nian'],['ㄋ','ㄨ','ㄢ','nuan'],['ㄋ','','ㄣ','nen'],['ㄋ','ㄧ','ㄣ','nin'],['ㄋ','','ㄤ','nang'],['ㄋ','ㄧ','ㄤ','niang'],['ㄋ','','ㄥ','neng'],['ㄋ','ㄧ','ㄥ','ning'],['ㄋ','ㄨ','ㄥ','nong'],
+      // ㄌ (27)
+      ['ㄌ','','ㄚ','la'],['ㄌ','ㄧ','','li'],['ㄌ','ㄨ','','lu'],['ㄌ','ㄩ','','lv'],['ㄌ','ㄧ','ㄚ','lia'],['ㄌ','','ㄞ','lai'],['ㄌ','','ㄠ','lao'],['ㄌ','ㄧ','ㄠ','liao'],['ㄌ','','ㄛ','lo'],['ㄌ','','ㄜ','le'],['ㄌ','ㄨ','ㄛ','luo'],['ㄌ','ㄧ','ㄝ','lie'],['ㄌ','ㄩ','ㄝ','lve'],['ㄌ','','ㄡ','lou'],['ㄌ','ㄧ','ㄡ','liu'],['ㄌ','','ㄟ','lei'],['ㄌ','','ㄢ','lan'],['ㄌ','ㄧ','ㄢ','lian'],['ㄌ','ㄨ','ㄢ','luan'],['ㄌ','ㄩ','ㄢ','lvan'],['ㄌ','ㄧ','ㄣ','lin'],['ㄌ','ㄨ','ㄣ','lun'],['ㄌ','','ㄤ','lang'],['ㄌ','ㄧ','ㄤ','liang'],['ㄌ','','ㄥ','leng'],['ㄌ','ㄧ','ㄥ','ling'],['ㄌ','ㄨ','ㄥ','long'],
+      // ㄍ (19)
+      ['ㄍ','','ㄚ','ga'],['ㄍ','ㄨ','','gu'],['ㄍ','ㄨ','ㄚ','gua'],['ㄍ','','ㄞ','gai'],['ㄍ','ㄨ','ㄞ','guai'],['ㄍ','','ㄠ','gao'],['ㄍ','','ㄜ','ge'],['ㄍ','ㄨ','ㄛ','guo'],['ㄍ','','ㄡ','gou'],['ㄍ','','ㄟ','gei'],['ㄍ','ㄨ','ㄟ','gui'],['ㄍ','','ㄢ','gan'],['ㄍ','ㄨ','ㄢ','guan'],['ㄍ','','ㄣ','gen'],['ㄍ','ㄨ','ㄣ','gun'],['ㄍ','','ㄤ','gang'],['ㄍ','ㄨ','ㄤ','guang'],['ㄍ','','ㄥ','geng'],['ㄍ','ㄨ','ㄥ','gong'],
+      // ㄎ (18 - no ㄎㄟ)
+      ['ㄎ','','ㄚ','ka'],['ㄎ','ㄨ','','ku'],['ㄎ','ㄨ','ㄚ','kua'],['ㄎ','','ㄞ','kai'],['ㄎ','ㄨ','ㄞ','kuai'],['ㄎ','','ㄠ','kao'],['ㄎ','','ㄜ','ke'],['ㄎ','ㄨ','ㄛ','kuo'],['ㄎ','','ㄡ','kou'],['ㄎ','ㄨ','ㄟ','kui'],['ㄎ','','ㄢ','kan'],['ㄎ','ㄨ','ㄢ','kuan'],['ㄎ','','ㄣ','ken'],['ㄎ','ㄨ','ㄣ','kun'],['ㄎ','','ㄤ','kang'],['ㄎ','ㄨ','ㄤ','kuang'],['ㄎ','','ㄥ','keng'],['ㄎ','ㄨ','ㄥ','kong'],
+      // ㄏ (19)
+      ['ㄏ','','ㄚ','ha'],['ㄏ','ㄨ','','hu'],['ㄏ','ㄨ','ㄚ','hua'],['ㄏ','','ㄞ','hai'],['ㄏ','ㄨ','ㄞ','huai'],['ㄏ','','ㄠ','hao'],['ㄏ','','ㄜ','he'],['ㄏ','ㄨ','ㄛ','huo'],['ㄏ','','ㄡ','hou'],['ㄏ','','ㄟ','hei'],['ㄏ','ㄨ','ㄟ','hui'],['ㄏ','','ㄢ','han'],['ㄏ','ㄨ','ㄢ','huan'],['ㄏ','','ㄣ','hen'],['ㄏ','ㄨ','ㄣ','hun'],['ㄏ','','ㄤ','hang'],['ㄏ','ㄨ','ㄤ','huang'],['ㄏ','','ㄥ','heng'],['ㄏ','ㄨ','ㄥ','hong'],
+      // ㄐ (14)
+      ['ㄐ','ㄧ','','ji'],['ㄐ','ㄧ','ㄚ','jia'],['ㄐ','ㄧ','ㄠ','jiao'],['ㄐ','ㄧ','ㄝ','jie'],['ㄐ','ㄧ','ㄡ','jiu'],['ㄐ','ㄧ','ㄢ','jian'],['ㄐ','ㄧ','ㄣ','jin'],['ㄐ','ㄧ','ㄤ','jiang'],['ㄐ','ㄧ','ㄥ','jing'],['ㄐ','ㄩ','','ju'],['ㄐ','ㄩ','ㄝ','jue'],['ㄐ','ㄩ','ㄢ','juan'],['ㄐ','ㄩ','ㄣ','jun'],['ㄐ','ㄩ','ㄥ','jiong'],
+      // ㄑ (14)
+      ['ㄑ','ㄧ','','qi'],['ㄑ','ㄧ','ㄚ','qia'],['ㄑ','ㄧ','ㄠ','qiao'],['ㄑ','ㄧ','ㄝ','qie'],['ㄑ','ㄧ','ㄡ','qiu'],['ㄑ','ㄧ','ㄢ','qian'],['ㄑ','ㄧ','ㄣ','qin'],['ㄑ','ㄧ','ㄤ','qiang'],['ㄑ','ㄧ','ㄥ','qing'],['ㄑ','ㄩ','','qu'],['ㄑ','ㄩ','ㄝ','que'],['ㄑ','ㄩ','ㄢ','quan'],['ㄑ','ㄩ','ㄣ','qun'],['ㄑ','ㄩ','ㄥ','qiong'],
+      // ㄒ (14)
+      ['ㄒ','ㄧ','','xi'],['ㄒ','ㄧ','ㄚ','xia'],['ㄒ','ㄧ','ㄠ','xiao'],['ㄒ','ㄧ','ㄝ','xie'],['ㄒ','ㄧ','ㄡ','xiu'],['ㄒ','ㄧ','ㄢ','xian'],['ㄒ','ㄧ','ㄣ','xin'],['ㄒ','ㄧ','ㄤ','xiang'],['ㄒ','ㄧ','ㄥ','xing'],['ㄒ','ㄩ','','xu'],['ㄒ','ㄩ','ㄝ','xue'],['ㄒ','ㄩ','ㄢ','xuan'],['ㄒ','ㄩ','ㄣ','xun'],['ㄒ','ㄩ','ㄥ','xiong'],
+      // ㄓ (19)
+      ['ㄓ','','ㄚ','zha'],['ㄓ','ㄨ','','zhu'],['ㄓ','ㄨ','ㄚ','zhua'],['ㄓ','','ㄞ','zhai'],['ㄓ','ㄨ','ㄞ','zhuai'],['ㄓ','','ㄠ','zhao'],['ㄓ','','ㄜ','zhe'],['ㄓ','ㄨ','ㄛ','zhuo'],['ㄓ','','ㄡ','zhou'],['ㄓ','','ㄟ','zhei'],['ㄓ','ㄨ','ㄟ','zhui'],['ㄓ','','ㄢ','zhan'],['ㄓ','ㄨ','ㄢ','zhuan'],['ㄓ','','ㄣ','zhen'],['ㄓ','ㄨ','ㄣ','zhun'],['ㄓ','','ㄤ','zhang'],['ㄓ','ㄨ','ㄤ','zhuang'],['ㄓ','','ㄥ','zheng'],['ㄓ','ㄨ','ㄥ','zhong'],
+      // ㄔ (18)
+      ['ㄔ','','ㄚ','cha'],['ㄔ','ㄨ','','chu'],['ㄔ','ㄨ','ㄚ','chua'],['ㄔ','','ㄞ','chai'],['ㄔ','ㄨ','ㄞ','chuai'],['ㄔ','','ㄠ','chao'],['ㄔ','','ㄜ','che'],['ㄔ','ㄨ','ㄛ','chuo'],['ㄔ','','ㄡ','chou'],['ㄔ','ㄨ','ㄟ','chui'],['ㄔ','','ㄢ','chan'],['ㄔ','ㄨ','ㄢ','chuan'],['ㄔ','','ㄣ','chen'],['ㄔ','ㄨ','ㄣ','chun'],['ㄔ','','ㄤ','chang'],['ㄔ','ㄨ','ㄤ','chuang'],['ㄔ','','ㄥ','cheng'],['ㄔ','ㄨ','ㄥ','chong'],
+      // ㄕ (18)
+      ['ㄕ','','ㄚ','sha'],['ㄕ','ㄨ','','shu'],['ㄕ','ㄨ','ㄚ','shua'],['ㄕ','','ㄞ','shai'],['ㄕ','ㄨ','ㄞ','shuai'],['ㄕ','','ㄠ','shao'],['ㄕ','','ㄜ','she'],['ㄕ','ㄨ','ㄛ','shuo'],['ㄕ','','ㄡ','shou'],['ㄕ','','ㄟ','shei'],['ㄕ','ㄨ','ㄟ','shui'],['ㄕ','','ㄢ','shan'],['ㄕ','ㄨ','ㄢ','shuan'],['ㄕ','','ㄣ','shen'],['ㄕ','ㄨ','ㄣ','shun'],['ㄕ','','ㄤ','shang'],['ㄕ','ㄨ','ㄤ','shuang'],['ㄕ','','ㄥ','sheng'],
+      // ㄖ (13)
+      ['ㄖ','ㄨ','','ru'],['ㄖ','','ㄠ','rao'],['ㄖ','','ㄜ','re'],['ㄖ','ㄨ','ㄛ','ruo'],['ㄖ','','ㄡ','rou'],['ㄖ','ㄨ','ㄟ','rui'],['ㄖ','','ㄢ','ran'],['ㄖ','ㄨ','ㄢ','ruan'],['ㄖ','','ㄣ','ren'],['ㄖ','ㄨ','ㄣ','run'],['ㄖ','','ㄤ','rang'],['ㄖ','','ㄥ','reng'],['ㄖ','ㄨ','ㄥ','rong'],
+      // ㄗ (16)
+      ['ㄗ','','ㄚ','za'],['ㄗ','ㄨ','','zu'],['ㄗ','','ㄞ','zai'],['ㄗ','','ㄠ','zao'],['ㄗ','','ㄜ','ze'],['ㄗ','ㄨ','ㄛ','zuo'],['ㄗ','','ㄡ','zou'],['ㄗ','','ㄟ','zei'],['ㄗ','ㄨ','ㄟ','zui'],['ㄗ','','ㄢ','zan'],['ㄗ','ㄨ','ㄢ','zuan'],['ㄗ','','ㄣ','zen'],['ㄗ','ㄨ','ㄣ','zun'],['ㄗ','','ㄤ','zang'],['ㄗ','','ㄥ','zeng'],['ㄗ','ㄨ','ㄥ','zong'],
+      // ㄘ (15)
+      ['ㄘ','','ㄚ','ca'],['ㄘ','ㄨ','','cu'],['ㄘ','','ㄞ','cai'],['ㄘ','','ㄠ','cao'],['ㄘ','','ㄜ','ce'],['ㄘ','ㄨ','ㄛ','cuo'],['ㄘ','','ㄡ','cou'],['ㄘ','ㄨ','ㄟ','cui'],['ㄘ','','ㄢ','can'],['ㄘ','ㄨ','ㄢ','cuan'],['ㄘ','','ㄣ','cen'],['ㄘ','ㄨ','ㄣ','cun'],['ㄘ','','ㄤ','cang'],['ㄘ','','ㄥ','ceng'],['ㄘ','ㄨ','ㄥ','cong'],
+      // ㄙ (15)
+      ['ㄙ','','ㄚ','sa'],['ㄙ','ㄨ','','su'],['ㄙ','','ㄞ','sai'],['ㄙ','','ㄠ','sao'],['ㄙ','','ㄜ','se'],['ㄙ','ㄨ','ㄛ','suo'],['ㄙ','','ㄡ','sou'],['ㄙ','ㄨ','ㄟ','sui'],['ㄙ','','ㄢ','san'],['ㄙ','ㄨ','ㄢ','suan'],['ㄙ','','ㄣ','sen'],['ㄙ','ㄨ','ㄣ','sun'],['ㄙ','','ㄤ','sang'],['ㄙ','','ㄥ','seng'],['ㄙ','ㄨ','ㄥ','song']
+    ];
+
+    // Build complete 422-item master list & lookup structures
+    const ALL_ITEMS = [];
+    const VALID_MAP = new Map();
+    const VALID_PREFIXES = new Set();
+
+    INITIALS.forEach(i => {
+      ALL_ITEMS.push({ initial: i, medial: '', final: '', zhuyin: i, slug: SINGLE_SLUG[i], key: `${i}||` });
+      VALID_MAP.set(`${i}||`, SINGLE_SLUG[i]);
+      VALID_PREFIXES.add(`${i}||`);
+    });
+    MEDIALS.forEach(m => {
+      ALL_ITEMS.push({ initial: '', medial: m, final: '', zhuyin: m, slug: SINGLE_SLUG[m], key: `|${m}|` });
+      VALID_MAP.set(`|${m}|`, SINGLE_SLUG[m]);
+      VALID_PREFIXES.add(`|${m}|`);
+    });
+    FINALS.forEach(f => {
+      ALL_ITEMS.push({ initial: '', medial: '', final: f, zhuyin: f, slug: SINGLE_SLUG[f], key: `||${f}` });
+      VALID_MAP.set(`||${f}`, SINGLE_SLUG[f]);
+      VALID_PREFIXES.add(`||${f}`);
+    });
+    BLENDED_LIST.forEach(([i, m, f, slug]) => {
+      const zhuyin = `${i}${m}${f}`;
+      const key = `${i}|${m}|${f}`;
+      ALL_ITEMS.push({ initial: i, medial: m, final: f, zhuyin, slug, key });
+      VALID_MAP.set(key, slug);
+      VALID_PREFIXES.add(key);
+      if (i && m) VALID_PREFIXES.add(`${i}|${m}|`);
+      if (i && f) VALID_PREFIXES.add(`${i}||${f}`);
+      if (m && f) VALID_PREFIXES.add(`|${m}|${f}`);
+    });
+
+    // 11 Cumulative Units
+    const UNITS = [
+      { id: 1, label: 'U1 ㄚㄧㄨㄞㄠ', symbols: ['ㄚ','ㄧ','ㄨ','ㄞ','ㄠ'] },
+      { id: 2, label: 'U2 ㄅㄉㄆㄊ', symbols: ['ㄅ','ㄉ','ㄆ','ㄊ'] },
+      { id: 3, label: 'U3 ㄛㄜㄝㄡㄟ', symbols: ['ㄛ','ㄜ','ㄝ','ㄡ','ㄟ'] },
+      { id: 4, label: 'U4 ㄏㄎㄍ', symbols: ['ㄏ','ㄎ','ㄍ'] },
+      { id: 5, label: 'U5 ㄢㄣㄤㄥ', symbols: ['ㄢ','ㄣ','ㄤ','ㄥ'] },
+      { id: 6, label: 'U6 ㄙㄘㄗ', symbols: ['ㄙ','ㄘ','ㄗ'] },
+      { id: 7, label: 'U7 ㄕㄔㄓ', symbols: ['ㄕ','ㄔ','ㄓ'] },
+      { id: 8, label: 'U8 ㄒㄑㄐ', symbols: ['ㄒ','ㄑ','ㄐ'] },
+      { id: 9, label: 'U9 ㄇㄋㄈㄌ', symbols: ['ㄇ','ㄋ','ㄈ','ㄌ'] },
+      { id: 10, label: 'U10 ㄩ', symbols: ['ㄩ'] },
+      { id: 11, label: 'U11 ㄖㄦ', symbols: ['ㄖ','ㄦ'] }
+    ];
+
+    const TOTAL_QUESTIONS = 12;
+    const MAX_LIVES = 3;
+
+    const state = {
+      selectedUnit: 1,
+      mode: 'choice',
+      showPinyin: false,
+      phase: 'start',
+      questionIndex: 0,
+      lives: MAX_LIVES,
+      score: 0,
+      currentTarget: null,
+      choiceOptions: [],
+      answered: false,
+      buildInitial: '',
+      buildMedial: '',
+      buildFinal: '',
+      startTimeMs: 0,
+      elapsedSeconds: 0,
+      timerIntervalId: null
+    };
+
+    // =========================================================================
+    // 1. Sound Effects Engine
+    //    - Regular questions: audio/correct.wav & audio/incorrect.wav
+    //    - Mission Complete / Out of Lives: Built-in 16-bit PCM WAV fanfare/jingle
+    // =========================================================================
+    function createPcmWavDataUri(notes, sampleRate = 22050) {
+      let totalSamples = 0;
+      notes.forEach(n => { totalSamples += Math.floor(sampleRate * n.dur); });
+
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = totalSamples * blockAlign;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      notes.forEach(n => {
+        const count = Math.floor(sampleRate * n.dur);
+        const attack = Math.min(Math.floor(sampleRate * 0.015), Math.floor(count * 0.2));
+        const release = Math.min(Math.floor(sampleRate * 0.06), Math.floor(count * 0.4));
+        const startFreq = n.freq;
+        const endFreq = n.endFreq !== undefined ? n.endFreq : n.freq;
+        let phase = 0;
+
+        for (let i = 0; i < count; i++) {
+          const t = i / count;
+          const freq = startFreq + (endFreq - startFreq) * t;
+          phase += (2 * Math.PI * freq) / sampleRate;
+
+          let env = 1.0;
+          if (i < attack) env = i / attack;
+          else if (i > count - release) env = Math.max(0, (count - i) / release);
+
+          // Rich harmonic blend (fundamental + warm 2nd harmonic + subtle 3rd harmonic)
+          const raw = 0.68 * Math.sin(phase) + 0.22 * Math.sin(2 * phase) + 0.10 * Math.sin(3 * phase);
+          const sample = Math.max(-1, Math.min(1, raw * env * (n.vol || 0.72)));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      });
+
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,' + btoa(binary);
+    }
+
+    const VICTORY_FANFARE_URI = createPcmWavDataUri([
+      { freq: 523.25, dur: 0.13, vol: 0.75 }, // C5
+      { freq: 659.25, dur: 0.13, vol: 0.75 }, // E5
+      { freq: 783.99, dur: 0.14, vol: 0.78 }, // G5
+      { freq: 1046.50, dur: 0.48, vol: 0.85 } // C6
+    ]);
+
+    const FAILURE_JINGLE_URI = createPcmWavDataUri([
+      { freq: 329.63, dur: 0.18, vol: 0.70 },                  // E4
+      { freq: 311.13, dur: 0.18, vol: 0.70 },                  // Eb4
+      { freq: 293.66, dur: 0.18, vol: 0.70 },                  // D4
+      { freq: 277.18, endFreq: 246.94, dur: 0.52, vol: 0.75 }  // C#4 -> gentle slide down
+    ]);
+
+    const SFX_PLAYERS = {
+      correct: new Audio('audio/correct.wav'),
+      incorrect: new Audio('audio/incorrect.wav'),
+      victory: new Audio(VICTORY_FANFARE_URI),
+      gameover: new Audio(FAILURE_JINGLE_URI)
+    };
+
+    Object.values(SFX_PLAYERS).forEach(player => {
+      player.preload = 'auto';
+    });
+
+    let sfxUnlocked = false;
+    function unlockSfxAudio() {
+      if (sfxUnlocked) return;
+      sfxUnlocked = true;
+      Object.values(SFX_PLAYERS).forEach(player => {
+        try {
+          const prevVol = player.volume;
+          player.volume = 0;
+          const p = player.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              player.pause();
+              player.currentTime = 0;
+              player.volume = prevVol;
+            }).catch(() => {
+              player.volume = prevVol;
+            });
+          } else {
+            player.pause();
+            player.currentTime = 0;
+            player.volume = prevVol;
+          }
+        } catch (e) {}
+      });
+    }
+
+    function playSfx(type) {
+      const player = SFX_PLAYERS[type];
+      if (!player) return;
+      try {
+        player.pause();
+        player.currentTime = 0;
+        const p = player.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playCorrectSfx() {
+      playSfx('correct');
+    }
+
+    function playWrongSfx() {
+      playSfx('incorrect');
+    }
+
+    function playVictorySfx() {
+      playSfx('victory');
+    }
+
+    function playGameOverSfx() {
+      playSfx('gameover');
+    }
+
+    // =========================================================================
+    // 2. Syllable Pronunciation Audio Player (Dedicated <audio> instance)
+    // =========================================================================
+    let currentSyllableAudio = null;
+
+    function stopSyllableAudio() {
+      if (currentSyllableAudio) {
+        currentSyllableAudio.onerror = null;
+        currentSyllableAudio.pause();
+        currentSyllableAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakFallback(zhuyinText) {
+      if (!('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(zhuyinText);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playAudioSlug(slug, fallbackZhuyin) {
+      stopSyllableAudio();
+      const candidates = [`audio/${slug}.wav`, `audio/${slug}.mp3`];
+      let idx = 0;
+      const audio = new Audio();
+      currentSyllableAudio = audio;
+
+      const tryNext = () => {
+        if (currentSyllableAudio !== audio) return;
+        if (idx >= candidates.length) {
+          speakFallback(fallbackZhuyin);
+          return;
+        }
+        audio.src = candidates[idx++];
+        audio.load();
+        const promise = audio.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch((err) => {
+            if (err && err.name === 'NotAllowedError') speakFallback(fallbackZhuyin);
+          });
+        }
+      };
+
+      audio.onerror = tryNext;
+      tryNext();
+    }
+
+    // =========================================================================
+    // 3. Curriculum Scope, Timer & Rendering Logic
+    // =========================================================================
+    function getCumulativeItems(unitSelection) {
+      if (unitSelection === 'all') return ALL_ITEMS;
+      const unlocked = new Set();
+      UNITS.forEach(u => {
+        if (u.id <= unitSelection) {
+          u.symbols.forEach(s => unlocked.add(s));
+        }
+      });
+      return ALL_ITEMS.filter(item => {
+        if (item.initial && !unlocked.has(item.initial)) return false;
+        if (item.medial && !unlocked.has(item.medial)) return false;
+        if (item.final && !unlocked.has(item.final)) return false;
+        return true;
+      });
+    }
+
+    function getScopeTitle(unitSelection) {
+      if (unitSelection === 'all') return 'All Units (422)';
+      return unitSelection === 1 ? 'Unit 1' : `Unit 1 – Unit ${unitSelection}`;
+    }
+
+    function formatPinyin(item) {
+      if (!item) return '';
+      if (item.key === '||ㄜ') return 'e';
+      if (item.key === '||ㄝ') return 'ê';
+      if (item.key === '|ㄩ|') return 'yu / ü';
+      return item.slug.replace(/v/g, 'ü');
+    }
+
+    function formatDuration(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.startTimeMs = Date.now();
+      state.elapsedSeconds = 0;
+      document.getElementById('live-timer').textContent = '⏱ 00:00';
+      state.timerIntervalId = setInterval(() => {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTimeMs) / 1000);
+        document.getElementById('live-timer').textContent = `⏱ ${formatDuration(state.elapsedSeconds)}`;
+      }, 250);
+    }
+
+    function stopTimer() {
+      if (state.timerIntervalId) {
+        clearInterval(state.timerIntervalId);
+        state.timerIntervalId = null;
+      }
+      if (state.startTimeMs > 0) {
+        state.elapsedSeconds = Math.max(1, Math.round((Date.now() - state.startTimeMs) / 1000));
+        document.getElementById('live-timer').textContent = `⏱ ${formatDuration(state.elapsedSeconds)}`;
+      }
+    }
+
+    function renderVerticalHTML(item) {
+      let html = '<div class="vertical-bopomofo">';
+      if (item.initial) html += `<span class="sym-init">${item.initial}</span>`;
+      if (item.medial)  html += `<span class="sym-med">${item.medial}</span>`;
+      if (item.final)   html += `<span class="sym-fin">${item.final}</span>`;
+      html += '</div>';
+      if (state.showPinyin) {
+        html += `<span class="card-pinyin">${formatPinyin(item)}</span>`;
+      }
+      return html;
+    }
+
+    function renderUnitChips() {
+      const container = document.getElementById('unit-chips-wrap');
+      container.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'unit-chip' + (state.selectedUnit === 'all' ? ' active' : '');
+      allBtn.textContent = `All (${ALL_ITEMS.length})`;
+      allBtn.addEventListener('click', () => selectScope('all'));
+      container.appendChild(allBtn);
+
+      UNITS.forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = state.selectedUnit === 'all' || u.id <= state.selectedUnit;
+        btn.className = 'unit-chip' + (isActive ? ' active' : '');
+        btn.textContent = u.label;
+        btn.addEventListener('click', () => selectScope(u.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function updateTopStatus() {
+      const qNum = Math.min(state.questionIndex + 1, TOTAL_QUESTIONS);
+      document.getElementById('question-status').textContent =
+        state.phase === 'start' ? 'Ready (12 Qs)' : `Question ${qNum} / ${TOTAL_QUESTIONS}`;
+
+      const heartsStr = '❤️'.repeat(state.lives) + '🤍'.repeat(MAX_LIVES - state.lives);
+      document.getElementById('hearts-display').textContent = heartsStr;
+
+      const pct = state.phase === 'start'
+        ? 0
+        : state.phase === 'result'
+          ? 100
+          : Math.round(((state.questionIndex + (state.answered ? 1 : 0)) / TOTAL_QUESTIONS) * 100);
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function showStartGate() {
+      stopSyllableAudio();
+      stopTimer();
+      state.startTimeMs = 0;
+      state.elapsedSeconds = 0;
+      document.getElementById('live-timer').textContent = '⏱ 00:00';
+      state.phase = 'start';
+      state.questionIndex = 0;
+      state.lives = MAX_LIVES;
+      state.score = 0;
+      state.answered = false;
+
+      const pool = getCumulativeItems(state.selectedUnit);
+      const scopeName = getScopeTitle(state.selectedUnit);
+      document.getElementById('start-scope-badge').textContent = `Scope: ${scopeName} (${pool.length} items)`;
+      document.getElementById('start-mode-title').textContent =
+        state.mode === 'choice' ? 'Listening Choice' : 'Listen & Build';
+
+      document.getElementById('start-gate').style.display = 'flex';
+      document.getElementById('quiz-stage').classList.remove('visible');
+      document.getElementById('result-screen').classList.remove('visible');
+      updateTopStatus();
+    }
+
+    function selectScope(unitSelection) {
+      state.selectedUnit = unitSelection;
+      renderUnitChips();
+      showStartGate();
+    }
+
+    function selectMode(newMode) {
+      if (state.mode === newMode && state.phase === 'start') return;
+      state.mode = newMode;
+      document.getElementById('tab-choice').classList.toggle('active', newMode === 'choice');
+      document.getElementById('tab-build').classList.toggle('active', newMode === 'build');
+      showStartGate();
+    }
+
+    function startRound() {
+      unlockSfxAudio();
+      state.phase = 'playing';
+      state.questionIndex = 0;
+      state.lives = MAX_LIVES;
+      state.score = 0;
+      startTimer();
+
+      document.getElementById('start-gate').style.display = 'none';
+      document.getElementById('result-screen').classList.remove('visible');
+      document.getElementById('quiz-stage').classList.add('visible');
+
+      prepareQuestion(true);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(autoPlay) {
+      const pool = getCumulativeItems(state.selectedUnit);
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentTarget && candidate.key === state.currentTarget.key) {
+        const others = pool.filter(x => x.key !== state.currentTarget.key);
+        candidate = others[Math.floor(Math.random() * others.length)];
+      }
+      state.currentTarget = candidate;
+      state.answered = false;
+      state.buildInitial = '';
+      state.buildMedial = '';
+      state.buildFinal = '';
+
+      const distractors = shuffle(pool.filter(x => x.key !== candidate.key)).slice(0, 3);
+      state.choiceOptions = shuffle([
+        { ...candidate, userPickedWrong: false },
+        ...distractors.map(d => ({ ...d, userPickedWrong: false }))
+      ]);
+
+      const scopeName = getScopeTitle(state.selectedUnit);
+      document.getElementById('active-scope-caption').textContent = `Scope: ${scopeName} (${pool.length} items)`;
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.classList.remove('visible');
+      nextBtn.textContent = state.questionIndex + 1 >= TOTAL_QUESTIONS ? 'See Results' : 'Next Question';
+
+      const fb = document.getElementById('feedback-text');
+      fb.className = 'feedback-text';
+      fb.textContent = state.mode === 'choice'
+        ? 'Listen carefully and choose the matching Bopomofo.'
+        : 'Build the syllable you hear using the keypad.';
+
+      renderCurrentMode();
+      updateTopStatus();
+
+      if (autoPlay) {
+        playAudioSlug(candidate.slug, candidate.zhuyin);
+      }
+    }
+
+    function renderCurrentMode() {
+      const choicesEl = document.getElementById('choices-grid');
+      const buildEl = document.getElementById('build-workspace');
+
+      if (state.mode === 'choice') {
+        choicesEl.style.display = 'grid';
+        buildEl.classList.remove('visible');
+        renderChoiceCards();
+      } else {
+        choicesEl.style.display = 'none';
+        buildEl.classList.add('visible');
+        renderBuildKeypad();
+        renderBuildStage();
+      }
+    }
+
+    function renderChoiceCards() {
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+
+      state.choiceOptions.forEach(opt => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'choice-card';
+        card.dataset.key = opt.key;
+        card.innerHTML = renderVerticalHTML(opt);
+
+        if (state.answered) {
+          if (opt.key === state.currentTarget.key) {
+            card.classList.add('correct');
+          } else if (opt.userPickedWrong) {
+            card.classList.add('wrong');
+          }
+        }
+
+        card.addEventListener('click', () => handleChoicePick(opt));
+        grid.appendChild(card);
+      });
+    }
+
+    function handleChoicePick(pickedOpt) {
+      unlockSfxAudio();
+      if (state.answered) {
+        playAudioSlug(pickedOpt.slug, pickedOpt.zhuyin);
+        return;
+      }
+
+      stopSyllableAudio();
+      state.answered = true;
+      const isCorrect = pickedOpt.key === state.currentTarget.key;
+      const isFinalQuestion = state.questionIndex + 1 >= TOTAL_QUESTIONS;
+      const fb = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.score += 1;
+        // Skip regular correct.wav on the 12th question so Mission Complete plays its own fanfare
+        if (!isFinalQuestion) {
+          playCorrectSfx();
+        }
+        fb.className = 'feedback-text ok';
+        fb.textContent = 'Correct!';
+      } else {
+        pickedOpt.userPickedWrong = true;
+        state.lives = Math.max(0, state.lives - 1);
+        // Skip regular incorrect.wav on the final life so Challenge Failed plays its own jingle
+        if (state.lives > 0) {
+          playWrongSfx();
+        }
+        fb.className = 'feedback-text err';
+        fb.textContent = 'Not quite!';
+      }
+
+      renderChoiceCards();
+      updateTopStatus();
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = (state.lives === 0 || isFinalQuestion)
+        ? 'See Results'
+        : 'Next Question';
+      nextBtn.classList.add('visible');
+    }
+
+    function isBuildKeyEnabled(type, sym) {
+      if (state.answered) return false;
+      if (state.selectedUnit !== 'all') {
+        const unlocked = new Set();
+        UNITS.forEach(u => {
+          if (u.id <= state.selectedUnit) {
+            u.symbols.forEach(s => unlocked.add(s));
+          }
+        });
+        if (!unlocked.has(sym)) return false;
+      }
+      const { buildInitial: i, buildMedial: m, buildFinal: f } = state;
+      if (!i && !m && !f) return true;
+      if (type === 'initial') return f ? true : (m ? VALID_PREFIXES.has(`${sym}|${m}|`) : true);
+      if (type === 'medial')  return f ? true : (i ? VALID_PREFIXES.has(`${i}|${sym}|`) : true);
+      if (type === 'final')   return f ? true : VALID_PREFIXES.has(`${i}|${m}|${sym}`);
+      return true;
+    }
+
+    function handleBuildKeyClick(type, sym) {
+      if (state.answered) return;
+      unlockSfxAudio();
+      playAudioSlug(SINGLE_SLUG[sym], sym);
+
+      if (type === 'initial') {
+        state.buildInitial = state.buildInitial === sym ? '' : sym;
+        if (state.buildInitial && state.buildMedial && !VALID_PREFIXES.has(`${state.buildInitial}|${state.buildMedial}|`)) {
+          state.buildMedial = '';
+        }
+        if (state.buildFinal && !VALID_PREFIXES.has(`${state.buildInitial}|${state.buildMedial}|${state.buildFinal}`)) {
+          state.buildFinal = '';
+        }
+      } else if (type === 'medial') {
+        state.buildMedial = state.buildMedial === sym ? '' : sym;
+        if (state.buildMedial && state.buildInitial && !VALID_PREFIXES.has(`${state.buildInitial}|${state.buildMedial}|`)) {
+          state.buildInitial = '';
+        }
+        if (state.buildFinal && !VALID_PREFIXES.has(`${state.buildInitial}|${state.buildMedial}|${state.buildFinal}`)) {
+          state.buildFinal = '';
+        }
+      } else if (type === 'final') {
+        state.buildFinal = state.buildFinal === sym ? '' : sym;
+        if (state.buildFinal && !VALID_PREFIXES.has(`${state.buildInitial}|${state.buildMedial}|${state.buildFinal}`)) {
+          if (state.buildInitial && VALID_PREFIXES.has(`${state.buildInitial}||${state.buildFinal}`)) {
+            state.buildMedial = '';
+          } else if (state.buildMedial && VALID_PREFIXES.has(`|${state.buildMedial}|${state.buildFinal}`)) {
+            state.buildInitial = '';
+          } else {
+            state.buildInitial = '';
+            state.buildMedial = '';
+          }
+        }
+      }
+
+      renderBuildKeypad();
+      renderBuildStage();
+    }
+
+    function renderBuildKeypad() {
+      const renderSet = (id, list, type) => {
+        const box = document.getElementById(id);
+        box.innerHTML = '';
+        list.forEach(sym => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'b-key';
+          btn.textContent = sym;
+          const active =
+            (type === 'initial' && state.buildInitial === sym) ||
+            (type === 'medial' && state.buildMedial === sym) ||
+            (type === 'final' && state.buildFinal === sym);
+          if (active) btn.classList.add('active');
+          btn.disabled = !isBuildKeyEnabled(type, sym);
+          btn.addEventListener('click', () => handleBuildKeyClick(type, sym));
+          box.appendChild(btn);
+        });
+      };
+
+      renderSet('b-grid-initials', INITIALS, 'initial');
+      renderSet('b-grid-medials', MEDIALS, 'medial');
+      renderSet('b-grid-finals', FINALS, 'final');
+    }
+
+    function renderBuildStage() {
+      const stage = document.getElementById('build-stage');
+      const slots = document.getElementById('build-slots');
+      const checkBtn = document.getElementById('build-check-btn');
+      const key = `${state.buildInitial}|${state.buildMedial}|${state.buildFinal}`;
+      const slug = VALID_MAP.get(key);
+
+      stage.classList.remove('correct', 'wrong');
+
+      if (!state.buildInitial && !state.buildMedial && !state.buildFinal) {
+        slots.innerHTML = '<span style="font-size:12px;color:#94a3b8;font-weight:600;">Tap symbols on left</span>';
+        checkBtn.disabled = true;
+        return;
+      }
+
+      const tempItem = {
+        initial: state.buildInitial,
+        medial: state.buildMedial,
+        final: state.buildFinal,
+        slug: slug || '',
+        key
+      };
+      slots.innerHTML = renderVerticalHTML(tempItem);
+      checkBtn.disabled = state.answered || !slug;
+    }
+
+    function handleBuildCheck() {
+      if (state.answered) return;
+      unlockSfxAudio();
+      const builtKey = `${state.buildInitial}|${state.buildMedial}|${state.buildFinal}`;
+      if (!VALID_MAP.has(builtKey)) return;
+
+      stopSyllableAudio();
+      state.answered = true;
+      const isCorrect = builtKey === state.currentTarget.key;
+      const isFinalQuestion = state.questionIndex + 1 >= TOTAL_QUESTIONS;
+      const stage = document.getElementById('build-stage');
+      const fb = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.score += 1;
+        stage.classList.add('correct');
+        if (!isFinalQuestion) {
+          playCorrectSfx();
+        }
+        fb.className = 'feedback-text ok';
+        fb.textContent = 'Correct!';
+      } else {
+        state.lives = Math.max(0, state.lives - 1);
+        stage.classList.add('wrong');
+        if (state.lives > 0) {
+          playWrongSfx();
+        }
+        fb.className = 'feedback-text err';
+        fb.textContent = `Not quite! Answer: ${state.currentTarget.zhuyin}`;
+      }
+
+      renderBuildKeypad();
+      document.getElementById('build-check-btn').disabled = true;
+      updateTopStatus();
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = (state.lives === 0 || isFinalQuestion)
+        ? 'See Results'
+        : 'Next Question';
+      nextBtn.classList.add('visible');
+    }
+
+    function handleNextClick() {
+      unlockSfxAudio();
+      if (state.lives === 0 || state.questionIndex + 1 >= TOTAL_QUESTIONS) {
+        showFinalResults();
+        return;
+      }
+      state.questionIndex += 1;
+      prepareQuestion(true);
+    }
+
+    function showFinalResults() {
+      stopSyllableAudio();
+      stopTimer();
+      state.phase = 'result';
+      updateTopStatus();
+
+      document.getElementById('quiz-stage').classList.remove('visible');
+      const resultScreen = document.getElementById('result-screen');
+      const resultCard = document.getElementById('result-card');
+      resultScreen.classList.add('visible');
+
+      const isVictory = state.lives > 0;
+      resultCard.classList.toggle('gameover', !isVictory);
+
+      document.getElementById('result-icon').textContent = isVictory ? '🏆' : '💔';
+      document.getElementById('result-heading').textContent = isVictory
+        ? 'Mission Complete!'
+        : 'Out of Lives!';
+
+      const scopeLabel = getScopeTitle(state.selectedUnit);
+      const modeLabel = state.mode === 'choice' ? 'Listening Choice' : 'Listen & Build';
+      document.getElementById('result-meta').textContent = `${scopeLabel} • ${modeLabel}`;
+
+      document.getElementById('stat-score').textContent = `${state.score} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('stat-lives').textContent =
+        '❤️'.repeat(state.lives) + '🤍'.repeat(MAX_LIVES - state.lives);
+      document.getElementById('stat-time').textContent = formatDuration(state.elapsedSeconds);
+
+      const now = new Date();
+      document.getElementById('result-timestamp').textContent =
+        `Completed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      if (isVictory) {
+        playVictorySfx();
+      } else {
+        playGameOverSfx();
+      }
+    }
+
+    function openStudyModal() {
+      const pool = getCumulativeItems(state.selectedUnit);
+      document.getElementById('modal-title').textContent =
+        `${getScopeTitle(state.selectedUnit)} — ${pool.length} Syllables (Tap to Listen)`;
+
+      const grid = document.getElementById('modal-grid');
+      grid.innerHTML = '';
+      pool.forEach(item => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'study-tile';
+        tile.innerHTML = renderVerticalHTML(item);
+        tile.addEventListener('click', () => playAudioSlug(item.slug, item.zhuyin));
+        grid.appendChild(tile);
+      });
+
+      document.getElementById('study-modal').classList.add('open');
+    }
+
+    // Event Bindings
+    document.getElementById('pinyin-switch').addEventListener('change', (e) => {
+      state.showPinyin = e.target.checked;
+      if (state.phase === 'playing') renderCurrentMode();
+      if (document.getElementById('study-modal').classList.contains('open')) openStudyModal();
+    });
+
+    document.getElementById('tab-choice').addEventListener('click', () => selectMode('choice'));
+    document.getElementById('tab-build').addEventListener('click', () => selectMode('build'));
+    document.getElementById('start-btn').addEventListener('click', startRound);
+    document.getElementById('restart-btn').addEventListener('click', startRound);
+
+    document.getElementById('listen-again-btn').addEventListener('click', () => {
+      if (state.currentTarget) {
+        playAudioSlug(state.currentTarget.slug, state.currentTarget.zhuyin);
+      }
+    });
+
+    document.getElementById('build-clear-btn').addEventListener('click', () => {
+      if (state.answered) return;
+      state.buildInitial = '';
+      state.buildMedial = '';
+      state.buildFinal = '';
+      renderBuildKeypad();
+      renderBuildStage();
+    });
+
+    document.getElementById('build-check-btn').addEventListener('click', handleBuildCheck);
+    document.getElementById('next-btn').addEventListener('click', handleNextClick);
+
+    document.getElementById('unit-list-btn').addEventListener('click', openStudyModal);
+    document.getElementById('modal-close').addEventListener('click', () => {
+      stopSyllableAudio();
+      document.getElementById('study-modal').classList.remove('open');
+    });
+    document.getElementById('study-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'study-modal') {
+        stopSyllableAudio();
+        document.getElementById('study-modal').classList.remove('open');
+      }
+    });
+
+    // Initialize
+    renderUnitChips();
+    showStartGate();
+  </script>
+</body>
+</html>
