@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DONG ZHUYIN — Classroom Battle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+
+      --team-a: #e11d48;
+      --team-a-dark: #be123c;
+      --team-a-soft: #fff1f2;
+      --team-a-border: #fecdd3;
+
+      --team-b: #2563eb;
+      --team-b-dark: #1d4ed8;
+      --team-b-soft: #eff6ff;
+      --team-b-border: #bfdbfe;
+
+      --accent: #4f46e5;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 6px;
+      gap: 8px;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .brand-badge {
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #4f46e5;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .tool-btn.active {
+      background: #eef2ff;
+      border-color: #6366f1;
+      color: #4338ca;
+    }
+
+    /* ================= SCOREBOARD & CENTER CONTROL ================= */
+    .scoreboard-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .team-score-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .team-score-card.team-a {
+      background: var(--team-a-soft);
+      border-color: var(--team-a-border);
+    }
+
+    .team-score-card.team-b {
+      background: var(--team-b-soft);
+      border-color: var(--team-b-border);
+      flex-direction: row-reverse;
+    }
+
+    .team-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .team-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .team-a .team-dot { background: var(--team-a); }
+    .team-b .team-dot { background: var(--team-b); }
+
+    .team-name-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
+    }
+
+    .team-b .team-name-stack {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .team-name-zh {
+      font-size: clamp(15px, 1.9vw, 21px);
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-name-en {
+      font-size: clamp(11px, 1.15vw, 13px);
+      font-weight: 800;
+      opacity: 0.82;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-a .team-name-zh,
+    .team-a .team-name-en { color: var(--team-a-dark); }
+    .team-b .team-name-zh,
+    .team-b .team-name-en { color: var(--team-b-dark); }
+
+    .score-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-adj {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-adj:active {
+      transform: scale(0.92);
+    }
+
+    .score-num {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 900;
+      min-width: 44px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .team-a .score-num { color: var(--team-a); }
+    .team-b .score-num { color: var(--team-b); }
+
+    /* Center Teacher Action Hub */
+    .center-hub {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .hub-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .hub-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hub-btn-primary {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    .hub-btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .hub-btn-next {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+    }
+
+    .hub-btn-next:hover {
+      background: #047857;
+    }
+
+    .hub-btn-next.pulse-ready {
+      animation: nextPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes nextPulse {
+      0%, 100% { box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0.22); transform: scale(1.04); }
+    }
+
+    .hub-status-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: #64748b;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .hub-btn-ghost {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .hub-btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .teacher-peek-pill {
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      color: #854d0e;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Tug-of-War Progress Bar */
+    .tug-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .tug-fill-a {
+      height: 100%;
+      background: linear-gradient(90deg, #fb7185, #e11d48);
+      width: 50%;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tug-fill-b {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      flex: 1;
+    }
+
+    .tug-center-mark {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    /* ================= MAIN ARENA ================= */
+    .arena-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Arena Overlays: Start Screen & 3-2-1 Countdown */
+    .arena-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(241, 245, 249, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .arena-overlay.start-split-overlay {
+      background: var(--bg-page);
+      backdrop-filter: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      gap: 10px;
+      justify-content: stretch;
+      align-items: stretch;
+    }
+
+    .start-top-strip {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .start-mode-pill {
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 5px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .start-heading {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .start-meta {
+      font-size: 14px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .team-picker-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .team-picker-col {
+      height: 100%;
+      min-height: 0;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .team-picker-col.col-a {
+      background: linear-gradient(180deg, #ffffff 0%, var(--team-a-soft) 100%);
+      border: 3px solid var(--team-a-border);
+    }
+
+    .team-picker-col.col-b {
+      background: linear-gradient(180deg, #ffffff 0%, var(--team-b-soft) 100%);
+      border: 3px solid var(--team-b-border);
+    }
+
+    .team-picker-title {
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .col-a .team-picker-title { color: var(--team-a-dark); }
+    .col-b .team-picker-title { color: var(--team-b-dark); }
+
+    .team-preset-list {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .team-preset-btn {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+      text-align: left;
+      touch-action: manipulation;
+    }
+
+    .team-preset-btn:hover:not(:disabled) {
+      border-color: #94a3b8;
+    }
+
+    .team-preset-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .team-preset-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .team-preset-emoji {
+      font-size: clamp(24px, 3.8vh, 38px);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .team-preset-names {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 10px;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .team-preset-zh {
+      font-size: clamp(17px, 2.6vh, 26px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .team-preset-en {
+      font-size: clamp(12px, 1.7vh, 17px);
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .team-preset-check {
+      font-size: clamp(18px, 2.4vh, 24px);
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .team-preset-btn.active .team-preset-check {
+      opacity: 1;
+    }
+
+    .col-a .team-preset-btn.active {
+      background: var(--team-a);
+      border-color: var(--team-a-dark);
+      box-shadow: 0 4px 0 var(--team-a-dark);
+    }
+
+    .col-b .team-preset-btn.active {
+      background: var(--team-b);
+      border-color: var(--team-b-dark);
+      box-shadow: 0 4px 0 var(--team-b-dark);
+    }
+
+    .team-preset-btn.active .team-preset-zh,
+    .team-preset-btn.active .team-preset-en {
+      color: #ffffff;
+    }
+
+    .team-preset-btn.active .team-preset-en {
+      opacity: 0.92;
+    }
+
+    .team-preset-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+      background: #f8fafc;
+      box-shadow: none;
+    }
+
+    .start-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 2px 0;
+    }
+
+    .big-start-btn {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 52px;
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .big-start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.42);
+    }
+
+    .big-start-btn:active {
+      transform: scale(0.96);
+    }
+
+    .countdown-label {
+      font-size: clamp(20px, 2.8vw, 30px);
+      font-weight: 900;
+      color: #475569;
+      letter-spacing: 0.05em;
+    }
+
+    .countdown-num {
+      font-size: clamp(96px, 22vh, 180px);
+      font-weight: 900;
+      line-height: 1;
+      color: #4f46e5;
+      text-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
+      animation: countPop 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes countPop {
+      0% { opacity: 0; transform: scale(1.65); }
+      25% { opacity: 1; transform: scale(0.94); }
+      45% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .team-zone {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 3px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-zone.zone-a {
+      border-color: var(--team-a-border);
+      background: linear-gradient(180deg, #ffffff 0%, #fffafb 100%);
+    }
+
+    .team-zone.zone-b {
+      border-color: var(--team-b-border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .team-zone.round-winner {
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    }
+
+    .team-zone.cooldown-shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .zone-banner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+      backdrop-filter: blur(2px);
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .zone-banner.win {
+      inset: auto;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: transparent;
+      backdrop-filter: none;
+    }
+
+    .zone-banner.freeze {
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .zone-banner-badge {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      white-space: nowrap;
+    }
+
+    .zone-banner.win .zone-banner-badge { background: #059669; }
+    .zone-banner.freeze .zone-banner-badge { background: #dc2626; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= MODE 1: TAP RACE CARDS ================= */
+    .tap-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tap-grid.grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .tap-grid.grid-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .tap-grid.grid-9 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    .tap-card {
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 8px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.06s ease, border-color 0.12s ease, background-color 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .zone-a .tap-card:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+      border-color: var(--team-a);
+      box-shadow: 0 1px 0 var(--team-a);
+    }
+
+    .zone-b .tap-card:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+      border-color: var(--team-b);
+      box-shadow: 0 1px 0 var(--team-b);
+    }
+
+    .tap-card.is-correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 4px 0 #10b981;
+    }
+
+    .tap-card.is-wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+      box-shadow: 0 4px 0 #ef4444;
+      opacity: 0.6;
+    }
+
+    .tap-card:disabled {
+      cursor: default;
+    }
+
+    .zhuyin-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.04;
+      font-weight: 900;
+    }
+
+    .grid-4 .zhuyin-stack { font-size: clamp(38px, 6.2vh, 66px); }
+    .grid-6 .zhuyin-stack { font-size: clamp(32px, 5.4vh, 56px); }
+    .grid-9 .zhuyin-stack { font-size: clamp(26px, 4.2vh, 44px); }
+
+    .sym-initial { color: #ea580c; }
+    .sym-medial  { color: #0284c7; }
+    .sym-final   { color: #16a34a; }
+
+    .card-pinyin {
+      margin-top: 4px;
+      font-size: clamp(12px, 1.5vh, 16px);
+      font-weight: 800;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* ================= MODE 2: BUILD DUEL ================= */
+    .build-zone-inner {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .build-top-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 8px 14px;
+      min-height: 92px;
+      flex-shrink: 0;
+    }
+
+    .build-top-stage.is-correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+    }
+
+    .build-top-stage.is-wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .build-top-stage.is-locked {
+      background: #eef2ff;
+      border-color: #6366f1;
+    }
+
+    .build-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 72px;
+    }
+
+    .build-preview-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.02;
+      font-size: clamp(26px, 3.6vh, 36px);
+      font-weight: 900;
+      min-width: 44px;
+    }
+
+    .build-placeholder {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .build-action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .build-clear-btn {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .build-submit-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.06s ease;
+    }
+
+    .zone-a .build-submit-btn { background: var(--team-a); }
+    .zone-b .build-submit-btn { background: var(--team-b); }
+    .build-submit-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .build-kb-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kb-row-card {
+      border-radius: 12px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .kb-row-i { background: #fff7ed; border-color: #fed7aa; flex: 3; }
+    .kb-row-m { background: #f0f9ff; border-color: #bae6fd; flex: 1; }
+    .kb-row-f { background: #f0fdf4; border-color: #bbf7d0; flex: 2; }
+
+    .kb-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .kb-g7x3 { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .kb-g3x1 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+    .kb-g7x2 { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+
+    .kb-key {
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+      font-size: clamp(16px, 2.2vh, 24px);
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .kb-key:active:not(:disabled) { transform: scale(0.93); }
+    .kb-row-i .kb-key.active { background: #ea580c; border-color: #c2410c; color: #ffffff; }
+    .kb-row-m .kb-key.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+    .kb-row-f .kb-key.active { background: #16a34a; border-color: #15803d; color: #ffffff; }
+    .kb-key:disabled { opacity: 0.22; background: #f1f5f9; cursor: not-allowed; }
+
+    /* ================= SETTINGS & VICTORY MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .setting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .opt-pill {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .opt-pill.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    /* Victory Modal */
+    .victory-card {
+      text-align: center;
+      align-items: center;
+      max-width: 460px;
+      padding: 32px 26px;
+    }
+
+    .victory-trophy {
+      font-size: 68px;
+      line-height: 1;
+      animation: bounce 0.8s ease infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    .victory-title {
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    .victory-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 28px;
+      font-weight: 900;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 28px;
+      width: 100%;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Small screens fallback */
+    @media (max-width: 760px) {
+      .scoreboard-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .center-hub {
+        grid-column: 1 / -1;
+        order: -1;
+        justify-content: center;
+      }
+      .team-picker-col {
+        padding: 10px;
+      }
+      .team-preset-btn {
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title">DONG ZHUYIN</span>
+        <span class="brand-badge" id="brand-badge">電子白板對戰</span>
+      </div>
+
+      <div class="mode-switcher" role="tablist">
+        <button type="button" class="mode-btn active" id="mode-tap">⚡ 聽音搶拍</button>
+        <button type="button" class="mode-btn" id="mode-build">🧩 拼合對決</button>
+      </div>
+
+      <div class="header-tools">
+        <button type="button" class="tool-btn" id="btn-scope-open"><span id="scope-btn-prefix">📚 範圍：</span><span id="header-scope-label">全部</span></button>
+        <button type="button" class="tool-btn" id="btn-voice-toggle">🔊 系統播音</button>
+        <button type="button" class="tool-btn" id="btn-pinyin-toggle">拼音：關</button>
+        <button type="button" class="tool-btn" id="btn-lang-toggle">🌐 EN</button>
+        <button type="button" class="tool-btn" id="btn-reset-match">↺ 重置</button>
+        <button type="button" class="tool-btn" id="btn-fullscreen">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <!-- Scoreboard & Center Action Hub -->
+    <section class="scoreboard-bar">
+      <!-- Team A (Left) -->
+      <div class="team-score-card team-a">
+        <div class="team-info">
+          <span class="team-dot"></span>
+          <div class="team-name-stack">
+            <span class="team-name-zh" id="team-zh-a">🧈 臭豆腐隊</span>
+            <span class="team-name-en" id="team-en-a">Team Stinky Tofu</span>
+          </div>
+        </div>
+        <div class="score-cluster">
+          <button type="button" class="score-adj" id="minus-a" title="-1">−</button>
+          <span class="score-num" id="score-a">0</span>
+          <button type="button" class="score-adj" id="plus-a" title="+1">+</button>
+        </div>
+      </div>
+
+      <!-- Center Hub -->
+      <div class="center-hub" id="center-hub">
+        <span class="hub-status-text" id="hub-status-text">準備就緒，請按開始</span>
+        <button type="button" class="hub-btn hub-btn-primary hidden" id="hub-play-btn">🔊 重聽題目</button>
+        <button type="button" class="teacher-peek-pill hidden" id="hub-peek-btn" title="Peek">👁 看題目</button>
+        <button type="button" class="hub-btn hub-btn-next hidden" id="hub-next-btn">下一題 ➔</button>
+      </div>
+
+      <!-- Team B (Right) -->
+      <div class="team-score-card team-b">
+        <div class="team-info">
+          <div class="team-name-stack">
+            <span class="team-name-zh" id="team-zh-b">🧋 珍珠奶茶隊</span>
+            <span class="team-name-en" id="team-en-b">Team Boba Milk Tea</span>
+          </div>
+          <span class="team-dot"></span>
+        </div>
+        <div class="score-cluster">
+          <button type="button" class="score-adj" id="plus-b" title="+1">+</button>
+          <span class="score-num" id="score-b">0</span>
+          <button type="button" class="score-adj" id="minus-b" title="-1">−</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Tug-of-War Progress Bar -->
+    <div class="tug-bar-wrap" id="tug-bar-wrap" title="雙隊得分拉鋸條">
+      <div class="tug-fill-a" id="tug-fill-a"></div>
+      <div class="tug-center-mark"></div>
+      <div class="tug-fill-b"></div>
+    </div>
+
+    <!-- Main Left vs Right Split Arena -->
+    <main class="arena-split">
+      <!-- Start Game Overlay (Full-Width Left/Right Split) -->
+      <div class="arena-overlay start-split-overlay" id="start-overlay">
+        <div class="start-top-strip">
+          <span class="start-mode-pill" id="start-mode-pill">⚡ 聽音搶拍</span>
+          <h1 class="start-heading" id="start-heading">準備好分組搶答了嗎？</h1>
+          <p class="start-meta" id="start-meta-text">範圍：全部 • 目標：先得 10 分</p>
+        </div>
+
+        <!-- Left vs Right Bilingual Team Name Picker -->
+        <div class="team-picker-grid">
+          <div class="team-picker-col col-a">
+            <div class="team-picker-title" id="picker-title-a">🔴 左邊紅隊：選擇隊名</div>
+            <div class="team-preset-list" id="team-picker-a"></div>
+          </div>
+          <div class="team-picker-col col-b">
+            <div class="team-picker-title" id="picker-title-b">🔵 右邊藍隊：選擇隊名</div>
+            <div class="team-preset-list" id="team-picker-b"></div>
+          </div>
+        </div>
+
+        <div class="start-bottom-bar">
+          <button type="button" class="big-start-btn" id="btn-start-game">▶ 開始遊戲</button>
+        </div>
+      </div>
+
+      <!-- 3-Second Countdown Overlay -->
+      <div class="arena-overlay hidden" id="countdown-overlay">
+        <div class="countdown-label" id="countdown-label">請準備！</div>
+        <div class="countdown-num" id="countdown-num">3</div>
+      </div>
+
+      <!-- LEFT: Team A Zone -->
+      <section class="team-zone zone-a" id="zone-a">
+        <!-- Mode 1: Tap Race -->
+        <div class="tap-grid grid-4" id="tap-grid-a"></div>
+
+        <!-- Mode 2: Build Duel -->
+        <div class="build-zone-inner hidden" id="build-zone-a">
+          <div class="build-top-stage" id="build-stage-a">
+            <div class="build-preview-box">
+              <div class="build-preview-stack" id="build-preview-a"></div>
+              <span class="build-placeholder" id="build-hint-a">點下方注音拼合</span>
+            </div>
+            <div class="build-action-row">
+              <button type="button" class="build-clear-btn" id="build-clear-a">清除</button>
+              <button type="button" class="build-submit-btn" id="build-submit-a" disabled>搶答！</button>
+            </div>
+          </div>
+          <div class="build-kb-wrap">
+            <div class="kb-row-card kb-row-i"><div class="kb-grid kb-g7x3" id="kb-a-i"></div></div>
+            <div class="kb-row-card kb-row-m"><div class="kb-grid kb-g3x1" id="kb-a-m"></div></div>
+            <div class="kb-row-card kb-row-f"><div class="kb-grid kb-g7x2" id="kb-a-f"></div></div>
+          </div>
+        </div>
+
+        <div class="zone-banner hidden" id="banner-a">
+          <div class="zone-banner-badge" id="banner-text-a"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Team B Zone -->
+      <section class="team-zone zone-b" id="zone-b">
+        <!-- Mode 1: Tap Race -->
+        <div class="tap-grid grid-4" id="tap-grid-b"></div>
+
+        <!-- Mode 2: Build Duel -->
+        <div class="build-zone-inner hidden" id="build-zone-b">
+          <div class="build-top-stage" id="build-stage-b">
+            <div class="build-preview-box">
+              <div class="build-preview-stack" id="build-preview-b"></div>
+              <span class="build-placeholder" id="build-hint-b">點下方注音拼合</span>
+            </div>
+            <div class="build-action-row">
+              <button type="button" class="build-clear-btn" id="build-clear-b">清除</button>
+              <button type="button" class="build-submit-btn" id="build-submit-b" disabled>搶答！</button>
+            </div>
+          </div>
+          <div class="build-kb-wrap">
+            <div class="kb-row-card kb-row-i"><div class="kb-grid kb-g7x3" id="kb-b-i"></div></div>
+            <div class="kb-row-card kb-row-m"><div class="kb-grid kb-g3x1" id="kb-b-m"></div></div>
+            <div class="kb-row-card kb-row-f"><div class="kb-grid kb-g7x2" id="kb-b-f"></div></div>
+          </div>
+        </div>
+
+        <div class="zone-banner hidden" id="banner-b">
+          <div class="zone-banner-badge" id="banner-text-b"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">DONGWEIXIN@2026</footer>
+  </div>
+
+  <!-- Settings & Scope Modal -->
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-modal-title">⚙️ 課堂遊戲設定</h2>
+        <button type="button" class="modal-close" id="close-settings-btn">完成</button>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label" id="setting-label-scope">1. 練習單元範圍（累積制）</div>
+        <div class="pill-group" id="modal-scope-pills"></div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label" id="setting-label-cards">2. 「聽音搶拍」每組卡片數量</div>
+        <div class="pill-group" id="modal-card-count">
+          <button type="button" class="opt-pill active" data-cards="4" id="opt-cards-4">4 張卡片（入門）</button>
+          <button type="button" class="opt-pill" data-cards="6" id="opt-cards-6">6 張卡片（進階）</button>
+          <button type="button" class="opt-pill" data-cards="9" id="opt-cards-9">9 張卡片（極限挑戰）</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label" id="setting-label-win">3. 獲勝目標分數</div>
+        <div class="pill-group" id="modal-win-score">
+          <button type="button" class="opt-pill" data-win="5" id="opt-win-5">先得 5 分</button>
+          <button type="button" class="opt-pill active" data-win="10" id="opt-win-10">先得 10 分</button>
+          <button type="button" class="opt-pill" data-win="15" id="opt-win-15">先得 15 分</button>
+          <button type="button" class="opt-pill" data-win="0" id="opt-win-0">無限暢玩</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay Modal -->
+  <div class="modal-overlay hidden" id="victory-modal">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy">🏆</div>
+      <h2 class="victory-title" id="victory-title">獲勝！</h2>
+      <div class="victory-score-row">
+        <span id="vic-a-label" style="color: var(--team-a);"></span>
+        <span style="color: #94a3b8;">:</span>
+        <span id="vic-b-label" style="color: var(--team-b);"></span>
+      </div>
+      <button type="button" class="hub-btn hub-btn-primary" id="victory-restart-btn" style="padding: 13px 34px; font-size: 18px;">再戰一局！</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       0. Bilingual Team Presets (Always Chinese + English) & UI i18n Dictionary
+       ============================================================================ */
+    const TEAM_PRESETS = [
+      { id: 'tofu',    emoji: '🧈', zh: '臭豆腐隊',   en: 'Team Stinky Tofu' },
+      { id: 'boba',    emoji: '🧋', zh: '珍珠奶茶隊', en: 'Team Boba Milk Tea' },
+      { id: 'xlb',     emoji: '🥟', zh: '小籠包隊',   en: 'Team Xiaolongbao' },
+      { id: 'mango',   emoji: '🥭', zh: '芒果冰隊',   en: 'Team Mango Ice' },
+      { id: 'chicken', emoji: '🍗', zh: '雞排隊',     en: 'Team Fried Chicken' }
+    ];
+
+    const I18N = {
+      'zh-TW': {
+        brandBadge: '電子白板對戰',
+        modeTap: '⚡ 聽音搶拍',
+        modeBuild: '🧩 拼合對決',
+        scopePrefix: '📚 範圍：',
+        scopeAllShort: '全部',
+        scopeAllLong: '全部單元',
+        scopeAllPill: '全部 (All)',
+        voiceSystem: '🔊 系統播音',
+        voiceTeacher: '👩‍🏫 老師唸題',
+        pinyinOff: '拼音：關',
+        pinyinOn: '拼音：開',
+        langToggleBtn: '🌐 EN',
+        resetBtn: '↺ 重置',
+        fullscreenBtn: '⛶ 全螢幕',
+        hubIdle: '準備就緒，請按開始',
+        hubCountdown: '倒數準備中…',
+        hubReplay: '🔊 重聽題目',
+        hubPeek: '👁 老師看題',
+        hubAnswer: (z, p) => `答案：${z}${p ? ' (' + p + ')' : ''}`,
+        hubNext: '下一題 ➔',
+        startHeading: '準備好分組搶答了嗎？',
+        pickerTitleA: '🔴 左邊紅隊：選擇隊名',
+        pickerTitleB: '🔵 右邊藍隊：選擇隊名',
+        startMeta: (scope, win) => `範圍：${scope} • 目標：${win}`,
+        winGoal: n => (n > 0 ? `先得 ${n} 分獲勝` : '無限暢玩'),
+        startBtn: '▶ 開始遊戲',
+        countdownReady: '請準備！',
+        buildHint: '點下方注音拼合',
+        buildClear: '清除',
+        buildSubmit: '搶答！',
+        bannerTapWin: name => `🎉 ${name} +1 分！`,
+        bannerTapFreeze: '❄️ 冷凍 1 秒！',
+        bannerBuildWin: name => `🎉 ${name} 拼對 +1 分！`,
+        bannerBuildWrong: '❌ 拼錯！冷卻 1.5 秒',
+        settingsTitle: '⚙️ 課堂遊戲設定',
+        settingsDone: '完成',
+        settingScope: '1. 練習單元範圍（累積制）',
+        settingCards: '2. 「聽音搶拍」每組卡片數量',
+        cards4: '4 張卡片（入門）',
+        cards6: '6 張卡片（進階）',
+        cards9: '9 張卡片（極限挑戰）',
+        settingWin: '3. 獲勝目標分數',
+        win5: '先得 5 分',
+        win10: '先得 10 分',
+        win15: '先得 15 分',
+        win0: '無限暢玩',
+        victoryTitle: name => `${name} 獲勝！`,
+        victoryRestart: '再戰一局！'
+      },
+      en: {
+        brandBadge: 'Classroom Battle',
+        modeTap: '⚡ Tap Race',
+        modeBuild: '🧩 Build Duel',
+        scopePrefix: '📚 Scope: ',
+        scopeAllShort: 'All',
+        scopeAllLong: 'All Units',
+        scopeAllPill: 'All Units',
+        voiceSystem: '🔊 System Audio',
+        voiceTeacher: '👩‍🏫 Teacher Voice',
+        pinyinOff: 'Pinyin: OFF',
+        pinyinOn: 'Pinyin: ON',
+        langToggleBtn: '🌐 中文',
+        resetBtn: '↺ Reset',
+        fullscreenBtn: '⛶ Fullscreen',
+        hubIdle: 'Ready — Press Start',
+        hubCountdown: 'Get Ready…',
+        hubReplay: '🔊 Replay',
+        hubPeek: '👁 Peek Answer',
+        hubAnswer: (z, p) => `Answer: ${z}${p ? ' (' + p + ')' : ''}`,
+        hubNext: 'Next ➔',
+        startHeading: 'Ready for the Classroom Battle?',
+        pickerTitleA: '🔴 Left Red Team — Pick a Name',
+        pickerTitleB: '🔵 Right Blue Team — Pick a Name',
+        startMeta: (scope, win) => `Scope: ${scope} • Goal: ${win}`,
+        winGoal: n => (n > 0 ? `First to ${n} pts` : 'Endless Mode'),
+        startBtn: '▶ Start Game',
+        countdownReady: 'Get Ready!',
+        buildHint: 'Tap Bopomofo below',
+        buildClear: 'Clear',
+        buildSubmit: 'Submit!',
+        bannerTapWin: name => `🎉 ${name} +1!`,
+        bannerTapFreeze: '❄️ Frozen 1s!',
+        bannerBuildWin: name => `🎉 ${name} +1!`,
+        bannerBuildWrong: '❌ Wrong! 1.5s Cooldown',
+        settingsTitle: '⚙️ Game Settings',
+        settingsDone: 'Done',
+        settingScope: '1. Practice Scope (Cumulative)',
+        settingCards: '2. Cards per Team (Tap Race)',
+        cards4: '4 Cards (Easy)',
+        cards6: '6 Cards (Medium)',
+        cards9: '9 Cards (Challenge)',
+        settingWin: '3. Winning Score',
+        win5: 'First to 5',
+        win10: 'First to 10',
+        win15: 'First to 15',
+        win0: 'Endless',
+        victoryTitle: name => `${name} Wins!`,
+        victoryRestart: 'Play Again!'
+      }
+    };
+
+    /* ============================================================================
+       1. DONG ZHUYIN Curriculum Data (409 Valid Syllables, Excl. 14 Non-Syllabic Initials)
+       ============================================================================ */
+    const INITIALS = [
+      'ㄅ', 'ㄆ', 'ㄇ', 'ㄈ', 'ㄉ', 'ㄊ', 'ㄋ',
+      'ㄌ', 'ㄍ', 'ㄎ', 'ㄏ', 'ㄐ', 'ㄑ', 'ㄒ',
+      'ㄓ', 'ㄔ', 'ㄕ', 'ㄖ', 'ㄗ', 'ㄘ', 'ㄙ'
+    ];
+    const MEDIALS = ['ㄧ', 'ㄨ', 'ㄩ'];
+    const FINALS = [
+      'ㄚ', 'ㄛ', 'ㄜ', 'ㄝ', 'ㄞ', 'ㄟ', 'ㄠ',
+      'ㄡ', 'ㄢ', 'ㄣ', 'ㄤ', 'ㄥ', 'ㄦ'
+    ];
+    const SYLLABIC_INITIALS = ['ㄓ', 'ㄔ', 'ㄕ', 'ㄖ', 'ㄗ', 'ㄘ', 'ㄙ'];
+
+    const SINGLE_SLUG = {
+      'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f',
+      'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l',
+      'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h',
+      'ㄐ': 'j', 'ㄑ': 'q', 'ㄒ': 'x',
+      'ㄓ': 'zhi', 'ㄔ': 'chi', 'ㄕ': 'shi', 'ㄖ': 'ri',
+      'ㄗ': 'zi', 'ㄘ': 'ci', 'ㄙ': 'si',
+      'ㄧ': 'yi', 'ㄨ': 'wu', 'ㄩ': 'yu',
+      'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'ee', 'ㄝ': 'e',
+      'ㄞ': 'ai', 'ㄟ': 'ei', 'ㄠ': 'ao', 'ㄡ': 'ou',
+      'ㄢ': 'an', 'ㄣ': 'en', 'ㄤ': 'ang', 'ㄥ': 'eng', 'ㄦ': 'er'
+    };
+
+    const UNITS = [
+      { id: 1, label: 'U1 ㄚㄧㄨㄞㄠ', symbols: ['ㄚ', 'ㄧ', 'ㄨ', 'ㄞ', 'ㄠ'] },
+      { id: 2, label: 'U2 ㄅㄉㄆㄊ', symbols: ['ㄅ', 'ㄉ', 'ㄆ', 'ㄊ'] },
+      { id: 3, label: 'U3 ㄛㄜㄝㄡㄟ', symbols: ['ㄛ', 'ㄜ', 'ㄝ', 'ㄡ', 'ㄟ'] },
+      { id: 4, label: 'U4 ㄏㄎㄍ', symbols: ['ㄏ', 'ㄎ', 'ㄍ'] },
+      { id: 5, label: 'U5 ㄢㄣㄤㄥ', symbols: ['ㄢ', 'ㄣ', 'ㄤ', 'ㄥ'] },
+      { id: 6, label: 'U6 ㄙㄘㄗ', symbols: ['ㄙ', 'ㄘ', 'ㄗ'] },
+      { id: 7, label: 'U7 ㄕㄔㄓ', symbols: ['ㄕ', 'ㄔ', 'ㄓ'] },
+      { id: 8, label: 'U8 ㄒㄑㄐ', symbols: ['ㄒ', 'ㄑ', 'ㄐ'] },
+      { id: 9, label: 'U9 ㄇㄋㄈㄌ', symbols: ['ㄇ', 'ㄋ', 'ㄈ', 'ㄌ'] },
+      { id: 10, label: 'U10 ㄩ', symbols: ['ㄩ'] },
+      { id: 11, label: 'U11 ㄖㄦ', symbols: ['ㄖ', 'ㄦ'] }
+    ];
+
+    const BLENDED_LIST = [
+      ['', 'ㄧ', 'ㄚ', 'ya'], ['', 'ㄧ', 'ㄞ', 'yai'], ['', 'ㄧ', 'ㄠ', 'yao'],
+      ['', 'ㄧ', 'ㄛ', 'yo'], ['', 'ㄧ', 'ㄝ', 'ye'], ['', 'ㄧ', 'ㄡ', 'you'],
+      ['', 'ㄧ', 'ㄢ', 'yan'], ['', 'ㄧ', 'ㄣ', 'yin'], ['', 'ㄧ', 'ㄤ', 'yang'], ['', 'ㄧ', 'ㄥ', 'ying'],
+      ['', 'ㄨ', 'ㄚ', 'wa'], ['', 'ㄨ', 'ㄞ', 'wai'], ['', 'ㄨ', 'ㄛ', 'wo'], ['', 'ㄨ', 'ㄟ', 'wei'],
+      ['', 'ㄨ', 'ㄢ', 'wan'], ['', 'ㄨ', 'ㄣ', 'wen'], ['', 'ㄨ', 'ㄤ', 'wang'], ['', 'ㄨ', 'ㄥ', 'weng'],
+      ['', 'ㄩ', 'ㄝ', 'yue'], ['', 'ㄩ', 'ㄢ', 'yuan'], ['', 'ㄩ', 'ㄣ', 'yun'], ['', 'ㄩ', 'ㄥ', 'yong'],
+      ['ㄅ', '', 'ㄚ', 'ba'], ['ㄅ', 'ㄧ', '', 'bi'], ['ㄅ', 'ㄨ', '', 'bu'],
+      ['ㄅ', '', 'ㄞ', 'bai'], ['ㄅ', '', 'ㄠ', 'bao'], ['ㄅ', 'ㄧ', 'ㄠ', 'biao'],
+      ['ㄅ', '', 'ㄛ', 'bo'], ['ㄅ', 'ㄧ', 'ㄝ', 'bie'], ['ㄅ', '', 'ㄟ', 'bei'],
+      ['ㄅ', '', 'ㄢ', 'ban'], ['ㄅ', 'ㄧ', 'ㄢ', 'bian'], ['ㄅ', '', 'ㄣ', 'ben'],
+      ['ㄅ', 'ㄧ', 'ㄣ', 'bin'], ['ㄅ', '', 'ㄤ', 'bang'], ['ㄅ', '', 'ㄥ', 'beng'], ['ㄅ', 'ㄧ', 'ㄥ', 'bing'],
+      ['ㄆ', '', 'ㄚ', 'pa'], ['ㄆ', 'ㄧ', '', 'pi'], ['ㄆ', 'ㄨ', '', 'pu'],
+      ['ㄆ', '', 'ㄞ', 'pai'], ['ㄆ', '', 'ㄠ', 'pao'], ['ㄆ', 'ㄧ', 'ㄠ', 'piao'],
+      ['ㄆ', '', 'ㄛ', 'po'], ['ㄆ', 'ㄧ', 'ㄝ', 'pie'], ['ㄆ', '', 'ㄡ', 'pou'], ['ㄆ', '', 'ㄟ', 'pei'],
+      ['ㄆ', '', 'ㄢ', 'pan'], ['ㄆ', 'ㄧ', 'ㄢ', 'pian'], ['ㄆ', '', 'ㄣ', 'pen'],
+      ['ㄆ', 'ㄧ', 'ㄣ', 'pin'], ['ㄆ', '', 'ㄤ', 'pang'], ['ㄆ', '', 'ㄥ', 'peng'], ['ㄆ', 'ㄧ', 'ㄥ', 'ping'],
+      ['ㄇ', '', 'ㄚ', 'ma'], ['ㄇ', 'ㄧ', '', 'mi'], ['ㄇ', 'ㄨ', '', 'mu'],
+      ['ㄇ', '', 'ㄞ', 'mai'], ['ㄇ', '', 'ㄠ', 'mao'], ['ㄇ', 'ㄧ', 'ㄠ', 'miao'],
+      ['ㄇ', '', 'ㄛ', 'mo'], ['ㄇ', '', 'ㄜ', 'me'], ['ㄇ', 'ㄧ', 'ㄝ', 'mie'],
+      ['ㄇ', '', 'ㄡ', 'mou'], ['ㄇ', 'ㄧ', 'ㄡ', 'miu'], ['ㄇ', '', 'ㄟ', 'mei'],
+      ['ㄇ', '', 'ㄢ', 'man'], ['ㄇ', 'ㄧ', 'ㄢ', 'mian'], ['ㄇ', '', 'ㄣ', 'men'],
+      ['ㄇ', 'ㄧ', 'ㄣ', 'min'], ['ㄇ', '', 'ㄤ', 'mang'], ['ㄇ', '', 'ㄥ', 'meng'], ['ㄇ', 'ㄧ', 'ㄥ', 'ming'],
+      ['ㄈ', '', 'ㄚ', 'fa'], ['ㄈ', 'ㄨ', '', 'fu'], ['ㄈ', '', 'ㄛ', 'fo'],
+      ['ㄈ', '', 'ㄡ', 'fou'], ['ㄈ', '', 'ㄟ', 'fei'], ['ㄈ', '', 'ㄢ', 'fan'],
+      ['ㄈ', '', 'ㄣ', 'fen'], ['ㄈ', '', 'ㄤ', 'fang'], ['ㄈ', '', 'ㄥ', 'feng'],
+      ['ㄉ', '', 'ㄚ', 'da'], ['ㄉ', 'ㄧ', '', 'di'], ['ㄉ', 'ㄨ', '', 'du'],
+      ['ㄉ', '', 'ㄞ', 'dai'], ['ㄉ', '', 'ㄠ', 'dao'], ['ㄉ', 'ㄧ', 'ㄠ', 'diao'],
+      ['ㄉ', '', 'ㄜ', 'de'], ['ㄉ', 'ㄨ', 'ㄛ', 'duo'], ['ㄉ', 'ㄧ', 'ㄝ', 'die'],
+      ['ㄉ', '', 'ㄡ', 'dou'], ['ㄉ', 'ㄧ', 'ㄡ', 'diu'], ['ㄉ', '', 'ㄟ', 'dei'], ['ㄉ', 'ㄨ', 'ㄟ', 'dui'],
+      ['ㄉ', '', 'ㄢ', 'dan'], ['ㄉ', 'ㄧ', 'ㄢ', 'dian'], ['ㄉ', 'ㄨ', 'ㄢ', 'duan'], ['ㄉ', 'ㄨ', 'ㄣ', 'dun'],
+      ['ㄉ', '', 'ㄤ', 'dang'], ['ㄉ', '', 'ㄥ', 'deng'], ['ㄉ', 'ㄧ', 'ㄥ', 'ding'], ['ㄉ', 'ㄨ', 'ㄥ', 'dong'],
+      ['ㄊ', '', 'ㄚ', 'ta'], ['ㄊ', 'ㄧ', '', 'ti'], ['ㄊ', 'ㄨ', '', 'tu'],
+      ['ㄊ', '', 'ㄞ', 'tai'], ['ㄊ', '', 'ㄠ', 'tao'], ['ㄊ', 'ㄧ', 'ㄠ', 'tiao'],
+      ['ㄊ', '', 'ㄜ', 'te'], ['ㄊ', 'ㄨ', 'ㄛ', 'tuo'], ['ㄊ', 'ㄧ', 'ㄝ', 'tie'],
+      ['ㄊ', '', 'ㄡ', 'tou'], ['ㄊ', 'ㄨ', 'ㄟ', 'tui'],
+      ['ㄊ', '', 'ㄢ', 'tan'], ['ㄊ', 'ㄧ', 'ㄢ', 'tian'], ['ㄊ', 'ㄨ', 'ㄢ', 'tuan'], ['ㄊ', 'ㄨ', 'ㄣ', 'tun'],
+      ['ㄊ', '', 'ㄤ', 'tang'], ['ㄊ', '', 'ㄥ', 'teng'], ['ㄊ', 'ㄧ', 'ㄥ', 'ting'], ['ㄊ', 'ㄨ', 'ㄥ', 'tong'],
+      ['ㄋ', '', 'ㄚ', 'na'], ['ㄋ', 'ㄧ', '', 'ni'], ['ㄋ', 'ㄨ', '', 'nu'], ['ㄋ', 'ㄩ', '', 'nv'],
+      ['ㄋ', '', 'ㄞ', 'nai'], ['ㄋ', '', 'ㄠ', 'nao'], ['ㄋ', 'ㄧ', 'ㄠ', 'niao'],
+      ['ㄋ', '', 'ㄜ', 'ne'], ['ㄋ', 'ㄨ', 'ㄛ', 'nuo'], ['ㄋ', 'ㄧ', 'ㄝ', 'nie'], ['ㄋ', 'ㄩ', 'ㄝ', 'nve'],
+      ['ㄋ', '', 'ㄡ', 'nou'], ['ㄋ', 'ㄧ', 'ㄡ', 'niu'], ['ㄋ', '', 'ㄟ', 'nei'],
+      ['ㄋ', '', 'ㄢ', 'nan'], ['ㄋ', 'ㄧ', 'ㄢ', 'nian'], ['ㄋ', 'ㄨ', 'ㄢ', 'nuan'],
+      ['ㄋ', '', 'ㄣ', 'nen'], ['ㄋ', 'ㄧ', 'ㄣ', 'nin'],
+      ['ㄋ', '', 'ㄤ', 'nang'], ['ㄋ', 'ㄧ', 'ㄤ', 'niang'],
+      ['ㄋ', '', 'ㄥ', 'neng'], ['ㄋ', 'ㄧ', 'ㄥ', 'ning'], ['ㄋ', 'ㄨ', 'ㄥ', 'nong'],
+      ['ㄌ', '', 'ㄚ', 'la'], ['ㄌ', 'ㄧ', '', 'li'], ['ㄌ', 'ㄨ', '', 'lu'], ['ㄌ', 'ㄩ', '', 'lv'],
+      ['ㄌ', 'ㄧ', 'ㄚ', 'lia'], ['ㄌ', '', 'ㄞ', 'lai'], ['ㄌ', '', 'ㄠ', 'lao'], ['ㄌ', 'ㄧ', 'ㄠ', 'liao'],
+      ['ㄌ', '', 'ㄛ', 'lo'], ['ㄌ', '', 'ㄜ', 'le'], ['ㄌ', 'ㄨ', 'ㄛ', 'luo'],
+      ['ㄌ', 'ㄧ', 'ㄝ', 'lie'], ['ㄌ', 'ㄩ', 'ㄝ', 'lve'],
+      ['ㄌ', '', 'ㄡ', 'lou'], ['ㄌ', 'ㄧ', 'ㄡ', 'liu'], ['ㄌ', '', 'ㄟ', 'lei'],
+      ['ㄌ', '', 'ㄢ', 'lan'], ['ㄌ', 'ㄧ', 'ㄢ', 'lian'], ['ㄌ', 'ㄨ', 'ㄢ', 'luan'], ['ㄌ', 'ㄩ', 'ㄢ', 'lvan'],
+      ['ㄌ', 'ㄧ', 'ㄣ', 'lin'], ['ㄌ', 'ㄨ', 'ㄣ', 'lun'],
+      ['ㄌ', '', 'ㄤ', 'lang'], ['ㄌ', 'ㄧ', 'ㄤ', 'liang'],
+      ['ㄌ', '', 'ㄥ', 'leng'], ['ㄌ', 'ㄧ', 'ㄥ', 'ling'], ['ㄌ', 'ㄨ', 'ㄥ', 'long'],
+      ['ㄍ', '', 'ㄚ', 'ga'], ['ㄍ', 'ㄨ', '', 'gu'], ['ㄍ', 'ㄨ', 'ㄚ', 'gua'],
+      ['ㄍ', '', 'ㄞ', 'gai'], ['ㄍ', 'ㄨ', 'ㄞ', 'guai'], ['ㄍ', '', 'ㄠ', 'gao'],
+      ['ㄍ', '', 'ㄜ', 'ge'], ['ㄍ', 'ㄨ', 'ㄛ', 'guo'], ['ㄍ', '', 'ㄡ', 'gou'],
+      ['ㄍ', '', 'ㄟ', 'gei'], ['ㄍ', 'ㄨ', 'ㄟ', 'gui'],
+      ['ㄍ', '', 'ㄢ', 'gan'], ['ㄍ', 'ㄨ', 'ㄢ', 'guan'], ['ㄍ', '', 'ㄣ', 'gen'], ['ㄍ', 'ㄨ', 'ㄣ', 'gun'],
+      ['ㄍ', '', 'ㄤ', 'gang'], ['ㄍ', 'ㄨ', 'ㄤ', 'guang'], ['ㄍ', '', 'ㄥ', 'geng'], ['ㄍ', 'ㄨ', 'ㄥ', 'gong'],
+      ['ㄎ', '', 'ㄚ', 'ka'], ['ㄎ', 'ㄨ', '', 'ku'], ['ㄎ', 'ㄨ', 'ㄚ', 'kua'],
+      ['ㄎ', '', 'ㄞ', 'kai'], ['ㄎ', 'ㄨ', 'ㄞ', 'kuai'], ['ㄎ', '', 'ㄠ', 'kao'],
+      ['ㄎ', '', 'ㄜ', 'ke'], ['ㄎ', 'ㄨ', 'ㄛ', 'kuo'], ['ㄎ', '', 'ㄡ', 'kou'], ['ㄎ', 'ㄨ', 'ㄟ', 'kui'],
+      ['ㄎ', '', 'ㄢ', 'kan'], ['ㄎ', 'ㄨ', 'ㄢ', 'kuan'], ['ㄎ', '', 'ㄣ', 'ken'], ['ㄎ', 'ㄨ', 'ㄣ', 'kun'],
+      ['ㄎ', '', 'ㄤ', 'kang'], ['ㄎ', 'ㄨ', 'ㄤ', 'kuang'], ['ㄎ', '', 'ㄥ', 'keng'], ['ㄎ', 'ㄨ', 'ㄥ', 'kong'],
+      ['ㄏ', '', 'ㄚ', 'ha'], ['ㄏ', 'ㄨ', '', 'hu'], ['ㄏ', 'ㄨ', 'ㄚ', 'hua'],
+      ['ㄏ', '', 'ㄞ', 'hai'], ['ㄏ', 'ㄨ', 'ㄞ', 'huai'], ['ㄏ', '', 'ㄠ', 'hao'],
+      ['ㄏ', '', 'ㄜ', 'he'], ['ㄏ', 'ㄨ', 'ㄛ', 'huo'], ['ㄏ', '', 'ㄡ', 'hou'],
+      ['ㄏ', '', 'ㄟ', 'hei'], ['ㄏ', 'ㄨ', 'ㄟ', 'hui'],
+      ['ㄏ', '', 'ㄢ', 'han'], ['ㄏ', 'ㄨ', 'ㄢ', 'huan'], ['ㄏ', '', 'ㄣ', 'hen'], ['ㄏ', 'ㄨ', 'ㄣ', 'hun'],
+      ['ㄏ', '', 'ㄤ', 'hang'], ['ㄏ', 'ㄨ', 'ㄤ', 'huang'], ['ㄏ', '', 'ㄥ', 'heng'], ['ㄏ', 'ㄨ', 'ㄥ', 'hong'],
+      ['ㄐ', 'ㄧ', '', 'ji'], ['ㄐ', 'ㄧ', 'ㄚ', 'jia'], ['ㄐ', 'ㄧ', 'ㄠ', 'jiao'],
+      ['ㄐ', 'ㄧ', 'ㄝ', 'jie'], ['ㄐ', 'ㄧ', 'ㄡ', 'jiu'], ['ㄐ', 'ㄧ', 'ㄢ', 'jian'],
+      ['ㄐ', 'ㄧ', 'ㄣ', 'jin'], ['ㄐ', 'ㄧ', 'ㄤ', 'jiang'], ['ㄐ', 'ㄧ', 'ㄥ', 'jing'],
+      ['ㄐ', 'ㄩ', '', 'ju'], ['ㄐ', 'ㄩ', 'ㄝ', 'jue'], ['ㄐ', 'ㄩ', 'ㄢ', 'juan'],
+      ['ㄐ', 'ㄩ', 'ㄣ', 'jun'], ['ㄐ', 'ㄩ', 'ㄥ', 'jiong'],
+      ['ㄑ', 'ㄧ', '', 'qi'], ['ㄑ', 'ㄧ', 'ㄚ', 'qia'], ['ㄑ', 'ㄧ', 'ㄠ', 'qiao'],
+      ['ㄑ', 'ㄧ', 'ㄝ', 'qie'], ['ㄑ', 'ㄧ', 'ㄡ', 'qiu'], ['ㄑ', 'ㄧ', 'ㄢ', 'qian'],
+      ['ㄑ', 'ㄧ', 'ㄣ', 'qin'], ['ㄑ', 'ㄧ', 'ㄤ', 'qiang'], ['ㄑ', 'ㄧ', 'ㄥ', 'qing'],
+      ['ㄑ', 'ㄩ', '', 'qu'], ['ㄑ', 'ㄩ', 'ㄝ', 'que'], ['ㄑ', 'ㄩ', 'ㄢ', 'quan'],
+      ['ㄑ', 'ㄩ', 'ㄣ', 'qun'], ['ㄑ', 'ㄩ', 'ㄥ', 'qiong'],
+      ['ㄒ', 'ㄧ', '', 'xi'], ['ㄒ', 'ㄧ', 'ㄚ', 'xia'], ['ㄒ', 'ㄧ', 'ㄠ', 'xiao'],
+      ['ㄒ', 'ㄧ', 'ㄝ', 'xie'], ['ㄒ', 'ㄧ', 'ㄡ', 'xiu'], ['ㄒ', 'ㄧ', 'ㄢ', 'xian'],
+      ['ㄒ', 'ㄧ', 'ㄣ', 'xin'], ['ㄒ', 'ㄧ', 'ㄤ', 'xiang'], ['ㄒ', 'ㄧ', 'ㄥ', 'xing'],
+      ['ㄒ', 'ㄩ', '', 'xu'], ['ㄒ', 'ㄩ', 'ㄝ', 'xue'], ['ㄒ', 'ㄩ', 'ㄢ', 'xuan'],
+      ['ㄒ', 'ㄩ', 'ㄣ', 'xun'], ['ㄒ', 'ㄩ', 'ㄥ', 'xiong'],
+      ['ㄓ', '', 'ㄚ', 'zha'], ['ㄓ', 'ㄨ', '', 'zhu'], ['ㄓ', 'ㄨ', 'ㄚ', 'zhua'],
+      ['ㄓ', '', 'ㄞ', 'zhai'], ['ㄓ', 'ㄨ', 'ㄞ', 'zhuai'], ['ㄓ', '', 'ㄠ', 'zhao'],
+      ['ㄓ', '', 'ㄜ', 'zhe'], ['ㄓ', 'ㄨ', 'ㄛ', 'zhuo'], ['ㄓ', '', 'ㄡ', 'zhou'],
+      ['ㄓ', '', 'ㄟ', 'zhei'], ['ㄓ', 'ㄨ', 'ㄟ', 'zhui'],
+      ['ㄓ', '', 'ㄢ', 'zhan'], ['ㄓ', 'ㄨ', 'ㄢ', 'zhuan'], ['ㄓ', '', 'ㄣ', 'zhen'], ['ㄓ', 'ㄨ', 'ㄣ', 'zhun'],
+      ['ㄓ', '', 'ㄤ', 'zhang'], ['ㄓ', 'ㄨ', 'ㄤ', 'zhuang'], ['ㄓ', '', 'ㄥ', 'zheng'], ['ㄓ', 'ㄨ', 'ㄥ', 'zhong'],
+      ['ㄔ', '', 'ㄚ', 'cha'], ['ㄔ', 'ㄨ', '', 'chu'], ['ㄔ', 'ㄨ', 'ㄚ', 'chua'],
+      ['ㄔ', '', 'ㄞ', 'chai'], ['ㄔ', 'ㄨ', 'ㄞ', 'chuai'], ['ㄔ', '', 'ㄠ', 'chao'],
+      ['ㄔ', '', 'ㄜ', 'che'], ['ㄔ', 'ㄨ', 'ㄛ', 'chuo'], ['ㄔ', '', 'ㄡ', 'chou'], ['ㄔ', 'ㄨ', 'ㄟ', 'chui'],
+      ['ㄔ', '', 'ㄢ', 'chan'], ['ㄔ', 'ㄨ', 'ㄢ', 'chuan'], ['ㄔ', '', 'ㄣ', 'chen'], ['ㄔ', 'ㄨ', 'ㄣ', 'chun'],
+      ['ㄔ', '', 'ㄤ', 'chang'], ['ㄔ', 'ㄨ', 'ㄤ', 'chuang'], ['ㄔ', '', 'ㄥ', 'cheng'], ['ㄔ', 'ㄨ', 'ㄥ', 'chong'],
+      ['ㄕ', '', 'ㄚ', 'sha'], ['ㄕ', 'ㄨ', '', 'shu'], ['ㄕ', 'ㄨ', 'ㄚ', 'shua'],
+      ['ㄕ', '', 'ㄞ', 'shai'], ['ㄕ', 'ㄨ', 'ㄞ', 'shuai'], ['ㄕ', '', 'ㄠ', 'shao'],
+      ['ㄕ', '', 'ㄜ', 'she'], ['ㄕ', 'ㄨ', 'ㄛ', 'shuo'], ['ㄕ', '', 'ㄡ', 'shou'],
+      ['ㄕ', '', 'ㄟ', 'shei'], ['ㄕ', 'ㄨ', 'ㄟ', 'shui'],
+      ['ㄕ', '', 'ㄢ', 'shan'], ['ㄕ', 'ㄨ', 'ㄢ', 'shuan'], ['ㄕ', '', 'ㄣ', 'shen'], ['ㄕ', 'ㄨ', 'ㄣ', 'shun'],
+      ['ㄕ', '', 'ㄤ', 'shang'], ['ㄕ', 'ㄨ', 'ㄤ', 'shuang'], ['ㄕ', '', 'ㄥ', 'sheng'],
+      ['ㄖ', 'ㄨ', '', 'ru'], ['ㄖ', '', 'ㄠ', 'rao'], ['ㄖ', '', 'ㄜ', 're'],
+      ['ㄖ', 'ㄨ', 'ㄛ', 'ruo'], ['ㄖ', '', 'ㄡ', 'rou'], ['ㄖ', 'ㄨ', 'ㄟ', 'rui'],
+      ['ㄖ', '', 'ㄢ', 'ran'], ['ㄖ', 'ㄨ', 'ㄢ', 'ruan'], ['ㄖ', '', 'ㄣ', 'ren'], ['ㄖ', 'ㄨ', 'ㄣ', 'run'],
+      ['ㄖ', '', 'ㄤ', 'rang'], ['ㄖ', '', 'ㄥ', 'reng'], ['ㄖ', 'ㄨ', 'ㄥ', 'rong'],
+      ['ㄗ', '', 'ㄚ', 'za'], ['ㄗ', 'ㄨ', '', 'zu'], ['ㄗ', '', 'ㄞ', 'zai'], ['ㄗ', '', 'ㄠ', 'zao'],
+      ['ㄗ', '', 'ㄜ', 'ze'], ['ㄗ', 'ㄨ', 'ㄛ', 'zuo'], ['ㄗ', '', 'ㄡ', 'zou'],
+      ['ㄗ', '', 'ㄟ', 'zei'], ['ㄗ', 'ㄨ', 'ㄟ', 'zui'],
+      ['ㄗ', '', 'ㄢ', 'zan'], ['ㄗ', 'ㄨ', 'ㄢ', 'zuan'], ['ㄗ', '', 'ㄣ', 'zen'], ['ㄗ', 'ㄨ', 'ㄣ', 'zun'],
+      ['ㄗ', '', 'ㄤ', 'zang'], ['ㄗ', '', 'ㄥ', 'zeng'], ['ㄗ', 'ㄨ', 'ㄥ', 'zong'],
+      ['ㄘ', '', 'ㄚ', 'ca'], ['ㄘ', 'ㄨ', '', 'cu'], ['ㄘ', '', 'ㄞ', 'cai'], ['ㄘ', '', 'ㄠ', 'cao'],
+      ['ㄘ', '', 'ㄜ', 'ce'], ['ㄘ', 'ㄨ', 'ㄛ', 'cuo'], ['ㄘ', '', 'ㄡ', 'cou'], ['ㄘ', 'ㄨ', 'ㄟ', 'cui'],
+      ['ㄘ', '', 'ㄢ', 'can'], ['ㄘ', 'ㄨ', 'ㄢ', 'cuan'], ['ㄘ', '', 'ㄣ', 'cen'], ['ㄘ', 'ㄨ', 'ㄣ', 'cun'],
+      ['ㄘ', '', 'ㄤ', 'cang'], ['ㄘ', '', 'ㄥ', 'ceng'], ['ㄘ', 'ㄨ', 'ㄥ', 'cong'],
+      ['ㄙ', '', 'ㄚ', 'sa'], ['ㄙ', 'ㄨ', '', 'su'], ['ㄙ', '', 'ㄞ', 'sai'], ['ㄙ', '', 'ㄠ', 'sao'],
+      ['ㄙ', '', 'ㄜ', 'se'], ['ㄙ', 'ㄨ', 'ㄛ', 'suo'], ['ㄙ', '', 'ㄡ', 'sou'], ['ㄙ', 'ㄨ', 'ㄟ', 'sui'],
+      ['ㄙ', '', 'ㄢ', 'san'], ['ㄙ', 'ㄨ', 'ㄢ', 'suan'], ['ㄙ', '', 'ㄣ', 'sen'], ['ㄙ', 'ㄨ', 'ㄣ', 'sun'],
+      ['ㄙ', '', 'ㄤ', 'sang'], ['ㄙ', '', 'ㄥ', 'seng'], ['ㄙ', 'ㄨ', 'ㄥ', 'song']
+    ];
+
+    const SYMBOL_UNIT = {};
+    UNITS.forEach(u => u.symbols.forEach(s => { SYMBOL_UNIT[s] = u.id; }));
+
+    const ALL_ITEMS = [];
+    const VALID_MAP = new Map();
+
+    function formatPinyin(key, slug) {
+      if (key === '||ㄜ') return 'e';
+      if (key === '||ㄝ') return 'ê';
+      if (key === '|ㄩ|') return 'yu / ü';
+      return slug.replace(/v/g, 'ü');
+    }
+
+    function registerItem(i, m, f, slug) {
+      const key = `${i}|${m}|${f}`;
+      const syms = [i, m, f].filter(Boolean);
+      const unit = Math.max(...syms.map(s => SYMBOL_UNIT[s] || 1));
+      const obj = { key, i, m, f, zhuyin: syms.join(''), slug, pinyin: formatPinyin(key, slug), unit };
+      ALL_ITEMS.push(obj);
+      VALID_MAP.set(key, obj);
+    }
+
+    SYLLABIC_INITIALS.forEach(i => registerItem(i, '', '', SINGLE_SLUG[i]));
+    MEDIALS.forEach(m => registerItem('', m, '', SINGLE_SLUG[m]));
+    FINALS.forEach(f => registerItem('', '', f, SINGLE_SLUG[f]));
+    BLENDED_LIST.forEach(([i, m, f, slug]) => registerItem(i, m, f, slug));
+
+    /* ============================================================================
+       2. Audio & Sound Effects Engine (WAV + Instant Web Audio Fallback)
+       ============================================================================ */
+    let syllableAudio = null;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSynthNotes(notes, type = 'triangle', vol = 0.28) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      let start = ctx.currentTime;
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = n.type || type;
+        osc.frequency.setValueAtTime(n.f, start);
+        if (n.slide) osc.frequency.linearRampToValueAtTime(n.f + n.slide, start + n.d);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + n.d + 0.02);
+        start += n.d * 0.85;
+      });
+    }
+
+    function playSfx(kind) {
+      if (kind === 'correct') {
+        const a = new Audio('audio/correct.wav');
+        a.play().catch(() => {
+          playSynthNotes([{ f: 587.33, d: 0.1 }, { f: 880, d: 0.22 }], 'triangle', 0.3);
+        });
+      } else if (kind === 'wrong') {
+        const a = new Audio('audio/incorrect.wav');
+        a.play().catch(() => {
+          playSynthNotes([{ f: 220, d: 0.16, slide: -35, type: 'sawtooth' }], 'sawtooth', 0.18);
+        });
+      } else if (kind === 'tick') {
+        playSynthNotes([{ f: 523.25, d: 0.09 }], 'sine', 0.24);
+      } else if (kind === 'go') {
+        playSynthNotes([{ f: 783.99, d: 0.14 }], 'triangle', 0.26);
+      } else if (kind === 'victory') {
+        playSynthNotes([
+          { f: 523.25, d: 0.12 }, { f: 659.25, d: 0.12 },
+          { f: 783.99, d: 0.12 }, { f: 1046.5, d: 0.4 }
+        ], 'triangle', 0.34);
+      }
+    }
+
+    function stopSyllableAudio() {
+      if (syllableAudio) {
+        syllableAudio.onerror = null;
+        syllableAudio.pause();
+        syllableAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playSyllable(slug, zhuyinText) {
+      stopSyllableAudio();
+      const candidates = [`audio/${slug}.wav`, `audio/${slug}.mp3`];
+      let idx = 0;
+      const audio = new Audio();
+      syllableAudio = audio;
+      const tryNext = () => {
+        if (syllableAudio !== audio) return;
+        if (idx >= candidates.length) {
+          speakFallback(zhuyinText);
+          return;
+        }
+        audio.src = candidates[idx++];
+        audio.load();
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch(err => {
+            if (err && err.name === 'NotAllowedError') speakFallback(zhuyinText);
+          });
+        }
+      };
+      audio.onerror = tryNext;
+      tryNext();
+    }
+
+    /* ============================================================================
+       3. Confetti Celebration Canvas
+       ============================================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(side) {
+      const colors = side === 'a'
+        ? ['#e11d48', '#fb7185', '#facc15', '#ffffff']
+        : side === 'b'
+        ? ['#2563eb', '#60a5fa', '#facc15', '#ffffff']
+        : ['#e11d48', '#2563eb', '#10b981', '#facc15', '#8b5cf6'];
+      const originX = side === 'a' ? window.innerWidth * 0.25 : side === 'b' ? window.innerWidth * 0.75 : window.innerWidth * 0.5;
+      const count = side ? 45 : 110;
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+        const speed = 6 + Math.random() * 11;
+        confettiParticles.push({
+          x: originX,
+          y: window.innerHeight * 0.45,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 7 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.rot += p.vRot;
+        p.life -= 0.015;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 20);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* ============================================================================
+       4. Game State & Helpers
+       ============================================================================ */
+    const state = {
+      lang: 'zh-TW',         // 'zh-TW' | 'en'
+      teamAIdx: 0,           // Default: 臭豆腐隊 Team Stinky Tofu
+      teamBIdx: 1,           // Default: 珍珠奶茶隊 Team Boba Milk Tea
+      mode: 'tap',           // 'tap' | 'build'
+      phase: 'idle',         // 'idle' | 'countdown' | 'playing' | 'review'
+      scopeMaxUnit: 11,      // 1..11
+      cardCount: 4,          // 4 | 6 | 9
+      winScore: 10,          // 5 | 10 | 15 | 0 (infinite)
+      teacherVoice: false,   // false = System Auto-Audio, true = Teacher Spoken Mode
+      peekVisible: false,
+      showPinyin: false,
+
+      scoreA: 0,
+      scoreB: 0,
+      target: null,
+      roundEnded: false,
+      countdownTimer: null,
+
+      // Tap Race per-team cooldown
+      lockA: false,
+      lockB: false,
+      optionsA: [],
+      optionsB: [],
+
+      // Build Duel per-team slots
+      buildA: { i: '', m: '', f: '' },
+      buildB: { i: '', m: '', f: '' }
+    };
+
+    function t() {
+      return I18N[state.lang] || I18N['zh-TW'];
+    }
+
+    function getPool() {
+      return ALL_ITEMS.filter(it => it.unit <= state.scopeMaxUnit);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getTeamPreset(side) {
+      return TEAM_PRESETS[side === 'a' ? state.teamAIdx : state.teamBIdx] || TEAM_PRESETS[0];
+    }
+
+    // Team names always stay bilingual (Chinese + English) regardless of UI language
+    function getTeamName(side) {
+      const p = getTeamPreset(side);
+      return `${p.emoji} ${p.zh} (${p.en})`;
+    }
+
+    function updateTeamDisplays() {
+      const pA = getTeamPreset('a');
+      const pB = getTeamPreset('b');
+      document.getElementById('team-zh-a').textContent = `${pA.emoji} ${pA.zh}`;
+      document.getElementById('team-en-a').textContent = pA.en;
+      document.getElementById('team-zh-b').textContent = `${pB.emoji} ${pB.zh}`;
+      document.getElementById('team-en-b').textContent = pB.en;
+    }
+
+    function renderTeamPickers() {
+      ['a', 'b'].forEach(side => {
+        const container = document.getElementById(`team-picker-${side}`);
+        container.innerHTML = '';
+        const myIdx = side === 'a' ? state.teamAIdx : state.teamBIdx;
+        const otherIdx = side === 'a' ? state.teamBIdx : state.teamAIdx;
+
+        TEAM_PRESETS.forEach((preset, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'team-preset-btn' + (idx === myIdx ? ' active' : '');
+          btn.disabled = idx === otherIdx;
+          btn.innerHTML = `
+            <span class="team-preset-main">
+              <span class="team-preset-emoji">${preset.emoji}</span>
+              <span class="team-preset-names">
+                <span class="team-preset-zh">${preset.zh}</span>
+                <span class="team-preset-en">${preset.en}</span>
+              </span>
+            </span>
+            <span class="team-preset-check">✓</span>
+          `;
+          // Use pointerdown so left & right teams can tap simultaneously on a whiteboard
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (idx === otherIdx) return;
+            if (side === 'a') state.teamAIdx = idx;
+            else state.teamBIdx = idx;
+            updateTeamDisplays();
+            renderTeamPickers();
+          });
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.documentElement.lang = state.lang;
+
+      document.getElementById('brand-badge').textContent = tr.brandBadge;
+      document.getElementById('mode-tap').textContent = tr.modeTap;
+      document.getElementById('mode-build').textContent = tr.modeBuild;
+      document.getElementById('scope-btn-prefix').textContent = tr.scopePrefix;
+
+      const voiceBtn = document.getElementById('btn-voice-toggle');
+      voiceBtn.textContent = state.teacherVoice ? tr.voiceTeacher : tr.voiceSystem;
+
+      const pinyinBtn = document.getElementById('btn-pinyin-toggle');
+      pinyinBtn.textContent = state.showPinyin ? tr.pinyinOn : tr.pinyinOff;
+
+      document.getElementById('btn-lang-toggle').textContent = tr.langToggleBtn;
+      document.getElementById('btn-reset-match').textContent = tr.resetBtn;
+      document.getElementById('btn-fullscreen').textContent = tr.fullscreenBtn;
+
+      document.getElementById('start-heading').textContent = tr.startHeading;
+      document.getElementById('picker-title-a').textContent = tr.pickerTitleA;
+      document.getElementById('picker-title-b').textContent = tr.pickerTitleB;
+      document.getElementById('btn-start-game').textContent = tr.startBtn;
+      document.getElementById('countdown-label').textContent = tr.countdownReady;
+
+      ['a', 'b'].forEach(side => {
+        document.getElementById(`build-hint-${side}`).textContent = tr.buildHint;
+        document.getElementById(`build-clear-${side}`).textContent = tr.buildClear;
+        document.getElementById(`build-submit-${side}`).textContent = tr.buildSubmit;
+      });
+
+      // Settings Modal
+      document.getElementById('settings-modal-title').textContent = tr.settingsTitle;
+      document.getElementById('close-settings-btn').textContent = tr.settingsDone;
+      document.getElementById('setting-label-scope').textContent = tr.settingScope;
+      document.getElementById('setting-label-cards').textContent = tr.settingCards;
+      document.getElementById('opt-cards-4').textContent = tr.cards4;
+      document.getElementById('opt-cards-6').textContent = tr.cards6;
+      document.getElementById('opt-cards-9').textContent = tr.cards9;
+      document.getElementById('setting-label-win').textContent = tr.settingWin;
+      document.getElementById('opt-win-5').textContent = tr.win5;
+      document.getElementById('opt-win-10').textContent = tr.win10;
+      document.getElementById('opt-win-15').textContent = tr.win15;
+      document.getElementById('opt-win-0').textContent = tr.win0;
+      document.getElementById('victory-restart-btn').textContent = tr.victoryRestart;
+
+      renderScopeModalPills();
+      updateStartOverlayText();
+      updatePeekButton();
+    }
+
+    function updateScoresUI() {
+      document.getElementById('score-a').textContent = state.scoreA;
+      document.getElementById('score-b').textContent = state.scoreB;
+
+      // Update Tug-of-War bar
+      const diff = state.scoreA - state.scoreB;
+      const maxSpan = state.winScore > 0 ? Math.max(4, state.winScore) : 10;
+      const pct = Math.max(8, Math.min(92, 50 + (diff / maxSpan) * 42));
+      document.getElementById('tug-fill-a').style.width = `${pct}%`;
+    }
+
+    function addScore(side, delta) {
+      if (side === 'a') state.scoreA = Math.max(0, state.scoreA + delta);
+      else state.scoreB = Math.max(0, state.scoreB + delta);
+      updateScoresUI();
+
+      if (delta > 0 && state.winScore > 0) {
+        if (state.scoreA >= state.winScore || state.scoreB >= state.winScore) {
+          const winner = state.scoreA >= state.winScore ? 'a' : 'b';
+          setTimeout(() => showVictory(winner), 900);
+        }
+      }
+    }
+
+    function showVictory(winner) {
+      clearInterval(state.countdownTimer);
+      playSfx('victory');
+      launchConfetti(null);
+      const tr = t();
+      const titleEl = document.getElementById('victory-title');
+      titleEl.textContent = tr.victoryTitle(getTeamName(winner));
+      titleEl.style.color = winner === 'a' ? 'var(--team-a)' : 'var(--team-b)';
+      document.getElementById('vic-a-label').textContent = `${getTeamName('a')}  ${state.scoreA}`;
+      document.getElementById('vic-b-label').textContent = `${getTeamName('b')}  ${state.scoreB}`;
+      document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    function showZoneBanner(side, text, type, durationMs = 0) {
+      const banner = document.getElementById(side === 'a' ? 'banner-a' : 'banner-b');
+      const label = document.getElementById(side === 'a' ? 'banner-text-a' : 'banner-text-b');
+      banner.className = `zone-banner ${type}`;
+      label.textContent = text;
+      banner.classList.remove('hidden');
+      if (durationMs > 0) {
+        setTimeout(() => banner.classList.add('hidden'), durationMs);
+      }
+    }
+
+    function hideAllBanners() {
+      document.getElementById('banner-a').classList.add('hidden');
+      document.getElementById('banner-b').classList.add('hidden');
+      document.getElementById('zone-a').classList.remove('round-winner');
+      document.getElementById('zone-b').classList.remove('round-winner');
+    }
+
+    function updatePeekButton() {
+      const tr = t();
+      const statusText = document.getElementById('hub-status-text');
+      const playBtn = document.getElementById('hub-play-btn');
+      const peekBtn = document.getElementById('hub-peek-btn');
+      const nextBtn = document.getElementById('hub-next-btn');
+
+      if (state.phase === 'idle') {
+        statusText.textContent = tr.hubIdle;
+        statusText.classList.remove('hidden');
+        playBtn.classList.add('hidden');
+        peekBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        nextBtn.classList.remove('pulse-ready');
+        return;
+      }
+
+      if (state.phase === 'countdown') {
+        statusText.textContent = tr.hubCountdown;
+        statusText.classList.remove('hidden');
+        playBtn.classList.add('hidden');
+        peekBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        nextBtn.classList.remove('pulse-ready');
+        return;
+      }
+
+      statusText.classList.add('hidden');
+      playBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+      playBtn.textContent = tr.hubReplay;
+      nextBtn.textContent = tr.hubNext;
+      nextBtn.classList.toggle('pulse-ready', state.phase === 'review');
+
+      if (state.teacherVoice || state.roundEnded) {
+        peekBtn.classList.remove('hidden');
+        if (state.roundEnded || state.peekVisible) {
+          peekBtn.textContent = state.target
+            ? tr.hubAnswer(state.target.zhuyin, state.showPinyin ? state.target.pinyin : '')
+            : tr.hubPeek;
+        } else {
+          peekBtn.textContent = tr.hubPeek;
+        }
+      } else {
+        peekBtn.classList.add('hidden');
+      }
+    }
+
+    function updateStartOverlayText() {
+      const tr = t();
+      const modeLabel = state.mode === 'tap' ? tr.modeTap : tr.modeBuild;
+      const scopeText =
+        state.scopeMaxUnit === 11
+          ? tr.scopeAllLong
+          : state.scopeMaxUnit === 1
+          ? 'Unit 1'
+          : `Unit 1 – Unit ${state.scopeMaxUnit}`;
+      const winText = tr.winGoal(state.winScore);
+      document.getElementById('start-mode-pill').textContent = modeLabel;
+      document.getElementById('start-meta-text').textContent = tr.startMeta(scopeText, winText);
+    }
+
+    function enterIdleState() {
+      clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+      stopSyllableAudio();
+      state.phase = 'idle';
+      state.roundEnded = false;
+      state.lockA = false;
+      state.lockB = false;
+      state.peekVisible = false;
+      hideAllBanners();
+
+      document.getElementById('countdown-overlay').classList.add('hidden');
+      document.getElementById('start-overlay').classList.remove('hidden');
+      updateStartOverlayText();
+      updatePeekButton();
+    }
+
+    /* ============================================================================
+       5. Round Management & 3-Second Countdown
+       ============================================================================ */
+    function startRoundWithCountdown() {
+      clearInterval(state.countdownTimer);
+      stopSyllableAudio();
+      hideAllBanners();
+
+      state.phase = 'countdown';
+      state.roundEnded = false;
+      state.lockA = false;
+      state.lockB = false;
+      state.peekVisible = false;
+      updatePeekButton();
+
+      document.getElementById('start-overlay').classList.add('hidden');
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-num');
+      overlay.classList.remove('hidden');
+
+      let count = 3;
+      const showDigit = (val) => {
+        numEl.textContent = val;
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = '';
+      };
+
+      showDigit(count);
+      playSfx('tick');
+
+      state.countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          showDigit(count);
+          playSfx('tick');
+        } else {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+          overlay.classList.add('hidden');
+          launchActiveRound();
+        }
+      }, 1000);
+    }
+
+    function launchActiveRound() {
+      state.phase = 'playing';
+      state.roundEnded = false;
+      state.lockA = false;
+      state.lockB = false;
+      state.peekVisible = false;
+      hideAllBanners();
+
+      const pool = getPool();
+      let nextTarget = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.target && nextTarget.key === state.target.key) {
+        const others = pool.filter(it => it.key !== state.target.key);
+        nextTarget = others[Math.floor(Math.random() * others.length)];
+      }
+      state.target = nextTarget;
+
+      if (state.mode === 'tap') {
+        setupTapRound(pool, nextTarget);
+      } else {
+        setupBuildRound();
+      }
+
+      if (!state.teacherVoice) {
+        playSyllable(nextTarget.slug, nextTarget.zhuyin);
+      } else {
+        playSfx('go');
+      }
+
+      updatePeekButton();
+    }
+
+    /* ---------- MODE 1: TAP RACE ---------- */
+    function setupTapRound(pool, target) {
+      const need = Math.min(state.cardCount, pool.length);
+      const distractors = shuffle(pool.filter(it => it.key !== target.key)).slice(0, need - 1);
+      const sharedSet = [target, ...distractors];
+      // Shuffle Left and Right independently so students cannot copy hand positions!
+      state.optionsA = shuffle(sharedSet);
+      state.optionsB = shuffle(sharedSet);
+
+      renderTapGrid('a', state.optionsA);
+      renderTapGrid('b', state.optionsB);
+    }
+
+    function renderTapGrid(side, options) {
+      const grid = document.getElementById(side === 'a' ? 'tap-grid-a' : 'tap-grid-b');
+      grid.className = `tap-grid grid-${state.cardCount}`;
+      grid.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tap-card';
+        btn.dataset.key = opt.key;
+
+        const stack = document.createElement('div');
+        stack.className = 'zhuyin-stack';
+        if (opt.i) stack.innerHTML += `<span class="sym-initial">${opt.i}</span>`;
+        if (opt.m) stack.innerHTML += `<span class="sym-medial">${opt.m}</span>`;
+        if (opt.f) stack.innerHTML += `<span class="sym-final">${opt.f}</span>`;
+        btn.appendChild(stack);
+
+        if (state.showPinyin) {
+          const py = document.createElement('span');
+          py.className = 'card-pinyin';
+          py.textContent = opt.pinyin;
+          btn.appendChild(py);
+        }
+
+        // Use pointerdown for instant multi-touch response on electronic whiteboards
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handleTapAnswer(side, btn, opt);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleTapAnswer(side, btn, chosen) {
+      if (state.phase !== 'playing' || state.roundEnded) return;
+      if (side === 'a' && state.lockA) return;
+      if (side === 'b' && state.lockB) return;
+
+      if (chosen.key === state.target.key) {
+        // Winner! Stay in review phase so teacher can discuss before clicking Next Question
+        state.roundEnded = true;
+        state.phase = 'review';
+        playSfx('correct');
+        launchConfetti(side);
+
+        // Highlight correct card on both boards
+        document.querySelectorAll('.tap-card').forEach(c => {
+          c.disabled = true;
+          if (c.dataset.key === state.target.key) c.classList.add('is-correct');
+        });
+
+        document.getElementById(side === 'a' ? 'zone-a' : 'zone-b').classList.add('round-winner');
+        showZoneBanner(side, t().bannerTapWin(getTeamName(side)), 'win');
+        addScore(side, 1);
+        updatePeekButton();
+      } else {
+        // Wrong tap -> 1.2s freeze cooldown on that side only
+        playSfx('wrong');
+        btn.classList.add('is-wrong');
+        const zone = document.getElementById(side === 'a' ? 'zone-a' : 'zone-b');
+        zone.classList.remove('cooldown-shake');
+        void zone.offsetWidth;
+        zone.classList.add('cooldown-shake');
+
+        if (side === 'a') state.lockA = true;
+        else state.lockB = true;
+
+        showZoneBanner(side, t().bannerTapFreeze, 'freeze', 1200);
+        setTimeout(() => {
+          if (side === 'a') state.lockA = false;
+          else state.lockB = false;
+        }, 1200);
+      }
+    }
+
+    /* ---------- MODE 2: BUILD DUEL ---------- */
+    function setupBuildRound() {
+      state.buildA = { i: '', m: '', f: '' };
+      state.buildB = { i: '', m: '', f: '' };
+      renderBuildSide('a');
+      renderBuildSide('b');
+    }
+
+    function renderBuildSide(side) {
+      const b = side === 'a' ? state.buildA : state.buildB;
+      const locked = state.roundEnded || (side === 'a' ? state.lockA : state.lockB);
+
+      const renderPad = (elId, syms, slot) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+        syms.forEach(sym => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kb-key' + (b[slot] === sym ? ' active' : '');
+          btn.textContent = sym;
+          const unlocked = (SYMBOL_UNIT[sym] || 1) <= state.scopeMaxUnit;
+          btn.disabled = !unlocked || locked;
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (btn.disabled) return;
+            b[slot] = b[slot] === sym ? '' : sym;
+            renderBuildSide(side);
+          });
+          el.appendChild(btn);
+        });
+      };
+
+      renderPad(`kb-${side}-i`, INITIALS, 'i');
+      renderPad(`kb-${side}-m`, MEDIALS, 'm');
+      renderPad(`kb-${side}-f`, FINALS, 'f');
+
+      const preview = document.getElementById(`build-preview-${side}`);
+      const hint = document.getElementById(`build-hint-${side}`);
+      const stage = document.getElementById(`build-stage-${side}`);
+      const submitBtn = document.getElementById(`build-submit-${side}`);
+
+      const key = `${b.i}|${b.m}|${b.f}`;
+      const matched = VALID_MAP.get(key);
+      const hasAny = !!(b.i || b.m || b.f);
+
+      stage.classList.remove('is-correct', 'is-wrong', 'is-locked');
+      preview.innerHTML = '';
+      if (hasAny) {
+        hint.classList.add('hidden');
+        if (b.i) preview.innerHTML += `<span class="sym-initial">${b.i}</span>`;
+        if (b.m) preview.innerHTML += `<span class="sym-medial">${b.m}</span>`;
+        if (b.f) preview.innerHTML += `<span class="sym-final">${b.f}</span>`;
+      } else {
+        hint.classList.remove('hidden');
+      }
+
+      submitBtn.disabled = !matched || locked;
+    }
+
+    function handleBuildSubmit(side) {
+      if (state.phase !== 'playing' || state.roundEnded) return;
+      if (side === 'a' && state.lockA) return;
+      if (side === 'b' && state.lockB) return;
+
+      const b = side === 'a' ? state.buildA : state.buildB;
+      const userKey = `${b.i}|${b.m}|${b.f}`;
+      if (!VALID_MAP.has(userKey)) return;
+
+      const stage = document.getElementById(`build-stage-${side}`);
+      if (userKey === state.target.key) {
+        state.roundEnded = true;
+        state.phase = 'review';
+        playSfx('correct');
+        launchConfetti(side);
+        stage.classList.add('is-correct');
+        document.getElementById(side === 'a' ? 'zone-a' : 'zone-b').classList.add('round-winner');
+        showZoneBanner(side, t().bannerBuildWin(getTeamName(side)), 'win');
+        renderBuildSide('a');
+        renderBuildSide('b');
+        addScore(side, 1);
+        updatePeekButton();
+      } else {
+        playSfx('wrong');
+        stage.classList.add('is-wrong');
+        if (side === 'a') state.lockA = true;
+        else state.lockB = true;
+        showZoneBanner(side, t().bannerBuildWrong, 'freeze', 1500);
+        setTimeout(() => {
+          if (side === 'a') state.lockA = false;
+          else state.lockB = false;
+          renderBuildSide(side);
+        }, 1500);
+      }
+    }
+
+    /* ============================================================================
+       6. Mode & Settings UI Controls
+       ============================================================================ */
+    function switchMode(newMode) {
+      state.mode = newMode;
+      ['tap', 'build'].forEach(m => {
+        document.getElementById(`mode-${m}`).classList.toggle('active', m === newMode);
+      });
+
+      ['a', 'b'].forEach(side => {
+        document.getElementById(`tap-grid-${side}`).classList.toggle('hidden', newMode !== 'tap');
+        document.getElementById(`build-zone-${side}`).classList.toggle('hidden', newMode !== 'build');
+      });
+
+      enterIdleState();
+    }
+
+    function renderScopeModalPills() {
+      const tr = t();
+      const wrap = document.getElementById('modal-scope-pills');
+      wrap.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'opt-pill' + (state.scopeMaxUnit === 11 ? ' active' : '');
+      allBtn.textContent = tr.scopeAllPill;
+      allBtn.addEventListener('click', () => setScope(11));
+      wrap.appendChild(allBtn);
+
+      UNITS.forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-pill' + (state.scopeMaxUnit < 11 && u.id <= state.scopeMaxUnit ? ' active' : '');
+        btn.textContent = u.label;
+        btn.addEventListener('click', () => setScope(u.id));
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById('header-scope-label').textContent =
+        state.scopeMaxUnit === 11 ? tr.scopeAllShort : state.scopeMaxUnit === 1 ? 'U1' : `U1–U${state.scopeMaxUnit}`;
+    }
+
+    function setScope(maxUnit) {
+      state.scopeMaxUnit = maxUnit;
+      renderScopeModalPills();
+      enterIdleState();
+    }
+
+    /* ============================================================================
+       7. Event Listeners
+       ============================================================================ */
+    document.getElementById('mode-tap').addEventListener('click', () => switchMode('tap'));
+    document.getElementById('mode-build').addEventListener('click', () => switchMode('build'));
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      getAudioCtx();
+      startRoundWithCountdown();
+    });
+
+    document.getElementById('plus-a').addEventListener('click', () => addScore('a', 1));
+    document.getElementById('minus-a').addEventListener('click', () => addScore('a', -1));
+    document.getElementById('plus-b').addEventListener('click', () => addScore('b', 1));
+    document.getElementById('minus-b').addEventListener('click', () => addScore('b', -1));
+
+    document.getElementById('hub-play-btn').addEventListener('click', () => {
+      if (state.target && (state.phase === 'playing' || state.phase === 'review')) {
+        playSyllable(state.target.slug, state.target.zhuyin);
+      }
+    });
+
+    document.getElementById('hub-peek-btn').addEventListener('click', () => {
+      state.peekVisible = !state.peekVisible;
+      updatePeekButton();
+    });
+
+    document.getElementById('hub-next-btn').addEventListener('click', () => {
+      if (state.phase === 'playing' || state.phase === 'review') {
+        startRoundWithCountdown();
+      }
+    });
+
+    // Build Duel clear & submit buttons (pointerdown for multi-touch)
+    ['a', 'b'].forEach(side => {
+      document.getElementById(`build-clear-${side}`).addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (state.phase !== 'playing' || state.roundEnded) return;
+        if (side === 'a') state.buildA = { i: '', m: '', f: '' };
+        else state.buildB = { i: '', m: '', f: '' };
+        renderBuildSide(side);
+      });
+
+      document.getElementById(`build-submit-${side}`).addEventListener('pointerdown', e => {
+        e.preventDefault();
+        handleBuildSubmit(side);
+      });
+    });
+
+    // Header tool buttons
+    document.getElementById('btn-scope-open').addEventListener('click', () => {
+      renderScopeModalPills();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-settings-btn').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+    });
+
+    document.getElementById('settings-modal').addEventListener('click', e => {
+      if (e.target.id === 'settings-modal') {
+        document.getElementById('settings-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-voice-toggle').addEventListener('click', () => {
+      state.teacherVoice = !state.teacherVoice;
+      const btn = document.getElementById('btn-voice-toggle');
+      btn.textContent = state.teacherVoice ? t().voiceTeacher : t().voiceSystem;
+      btn.classList.toggle('active', state.teacherVoice);
+      updatePeekButton();
+    });
+
+    document.getElementById('btn-pinyin-toggle').addEventListener('click', () => {
+      state.showPinyin = !state.showPinyin;
+      const btn = document.getElementById('btn-pinyin-toggle');
+      btn.textContent = state.showPinyin ? t().pinyinOn : t().pinyinOff;
+      btn.classList.toggle('active', state.showPinyin);
+      if (state.mode === 'tap') {
+        renderTapGrid('a', state.optionsA);
+        renderTapGrid('b', state.optionsB);
+      }
+      updatePeekButton();
+    });
+
+    document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+      state.lang = state.lang === 'zh-TW' ? 'en' : 'zh-TW';
+      applyLanguage();
+    });
+
+    document.getElementById('btn-reset-match').addEventListener('click', () => {
+      state.scoreA = 0;
+      state.scoreB = 0;
+      updateScoresUI();
+      document.getElementById('victory-modal').classList.add('hidden');
+      enterIdleState();
+    });
+
+    document.getElementById('victory-restart-btn').addEventListener('click', () => {
+      state.scoreA = 0;
+      state.scoreB = 0;
+      updateScoresUI();
+      document.getElementById('victory-modal').classList.add('hidden');
+      enterIdleState();
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // Modal setting pills
+    document.querySelectorAll('#modal-card-count .opt-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modal-card-count .opt-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.cardCount = parseInt(btn.dataset.cards, 10);
+        if (state.mode === 'tap') enterIdleState();
+      });
+    });
+
+    document.querySelectorAll('#modal-win-score .opt-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modal-win-score .opt-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.winScore = parseInt(btn.dataset.win, 10);
+        updateScoresUI();
+        updateStartOverlayText();
+      });
+    });
+
+    // Unlock audio context on first touch anywhere
+    document.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
+
+    // Initialize
+    updateTeamDisplays();
+    renderTeamPickers();
+    applyLanguage();
+    updateScoresUI();
+    enterIdleState();
+  </script>
+</body>
+</html>
