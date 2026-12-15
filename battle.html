@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DONG ZHUYIN — Battle Mode</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --bg-deep: #0b1026;
+      --bg-mid: #161b3a;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --gold-glow: rgba(251, 191, 36, 0.35);
+      --red-neon: #f43f5e;
+      --red-deep: rgba(159, 18, 57, 0.32);
+      --red-border: rgba(251, 113, 133, 0.55);
+      --blue-neon: #38bdf8;
+      --blue-deep: rgba(12, 74, 110, 0.36);
+      --blue-border: rgba(56, 189, 248, 0.55);
+      --card-ivory: #fffdf5;
+      --card-ivory-hover: #fffbeb;
+      --c-init: #ea580c;
+      --c-med: #0284c7;
+      --c-fin: #16a34a;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #241b4b 0%, #101530 55%, #080b1c 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Night Market Decorative Lantern Garland */
+    .lantern-garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 24px;
+      opacity: 0.72;
+    }
+
+    .lantern-dot {
+      width: 12px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 45%, #dc2626 100%);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.65);
+      border-top: 2px solid #78350f;
+      animation: lanternSway 3.6s ease-in-out infinite alternate;
+    }
+
+    .lantern-dot:nth-child(even) {
+      animation-delay: -1.8s;
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #fb7185 45%, #be123c 100%);
+    }
+
+    @keyframes lanternSway {
+      from { transform: translateY(0px) rotate(-4deg); }
+      to   { transform: translateY(2px) rotate(4deg); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 48, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(253, 230, 138, 0.12);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 12px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #b91c1c, #e11d48);
+      color: #fef3c7;
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(8, 12, 30, 0.7);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover:not(.active) {
+      color: #fef3c7;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.45);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: rgba(30, 41, 75, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #f1f5f9;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(51, 65, 110, 0.95);
+      border-color: rgba(253, 230, 138, 0.6);
+      color: #fef08a;
+    }
+
+    .tool-btn.active-on {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    /* Scoreboard & Center Controls */
+    .scoreboard-bar {
+      background: rgba(15, 23, 48, 0.84);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 16px;
+      padding: 8px 14px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+
+    .score-main-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .team-box.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .team-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .team-name-zh {
+      font-size: clamp(14px, 1.6vw, 19px);
+      font-weight: 900;
+      color: #fffbeb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-name-en {
+      font-size: clamp(10px, 1vw, 12px);
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-score-badge {
+      min-width: 46px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .team-score-badge.left {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border: 1.5px solid #fda4af;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+    }
+
+    .team-score-badge.right {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      border: 1.5px solid #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .center-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .center-pill {
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+
+    .center-pill:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-replay {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: 1px solid #fde68a;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-replay:hover {
+      filter: brightness(1.08);
+    }
+
+    .answer-chip {
+      background: rgba(254, 243, 199, 0.14);
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      box-shadow: 0 3px 14px rgba(16, 185, 129, 0.45);
+      animation: nextPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes nextPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50%      { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    .status-chip {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tug of War Bar */
+    .tug-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .tug-left {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #be123c, #fb7185);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tug-right {
+      height: 100%;
+      flex: 1;
+      background: linear-gradient(90deg, #38bdf8, #1d4ed8);
+    }
+
+    /* Main Arena Container */
+    .arena-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Active Battle Split Arena */
+    .battle-arena {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .arena-wrapper.is-idle .battle-arena {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .team-zone {
+      position: relative;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-zone.left-zone {
+      background: linear-gradient(160deg, rgba(136, 19, 55, 0.34), rgba(20, 16, 44, 0.72));
+      border: 2px solid var(--red-border);
+      box-shadow: inset 0 0 28px rgba(244, 63, 94, 0.12);
+    }
+
+    .team-zone.right-zone {
+      background: linear-gradient(160deg, rgba(12, 74, 110, 0.36), rgba(16, 22, 48, 0.72));
+      border: 2px solid var(--blue-border);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.12);
+    }
+
+    /* Zone Floating Banner (Win / Cooldown) - Always Centered, Never Clipped */
+    .zone-banner {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .zone-banner.win {
+      top: 10px;
+    }
+
+    .zone-banner.freeze {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .zone-banner-pill {
+      max-width: 100%;
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-size: clamp(13px, 1.4vw, 17px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      animation: pillPopIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .zone-banner.win .zone-banner-pill {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #a7f3d0;
+    }
+
+    .zone-banner.freeze .zone-banner-pill {
+      background: rgba(127, 29, 29, 0.94);
+      color: #fecaca;
+      border: 2px solid #f87171;
+    }
+
+    @keyframes pillPopIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Tap Race Card Grid */
+    .tap-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tap-grid.count-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .tap-grid.count-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .tap-grid.count-9 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    .tap-card {
+      background: var(--card-ivory);
+      border: 2.5px solid rgba(245, 158, 11, 0.48);
+      border-radius: 16px;
+      box-shadow: 0 5px 0 rgba(180, 83, 9, 0.35), 0 6px 16px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+      min-width: 0;
+      min-height: 0;
+      padding: 6px;
+    }
+
+    .tap-card:hover:not(:disabled) {
+      background: var(--card-ivory-hover);
+      border-color: #f59e0b;
+    }
+
+    .tap-card:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .tap-card:disabled {
+      cursor: default;
+    }
+
+    .tap-card.correct-card {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.55);
+    }
+
+    .tap-card.wrong-card {
+      background: #fef2f2;
+      border-color: #ef4444;
+      animation: shakeX 0.3s ease;
+    }
+
+    .tap-card.dimmed-card {
+      opacity: 0.42;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Vertical 3-Color Bopomofo */
+    .zhuyin-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.04;
+      font-weight: 900;
+    }
+
+    .tap-grid.count-4 .zhuyin-stack { font-size: clamp(34px, 6.2vh, 66px); }
+    .tap-grid.count-6 .zhuyin-stack { font-size: clamp(28px, 5.2vh, 54px); }
+    .tap-grid.count-9 .zhuyin-stack { font-size: clamp(22px, 3.8vh, 40px); }
+
+    .c-init { color: var(--c-init); }
+    .c-med  { color: var(--c-med); }
+    .c-fin  { color: var(--c-fin); }
+
+    .pinyin-tag {
+      font-size: clamp(12px, 1.5vh, 16px);
+      font-weight: 800;
+      color: #4338ca;
+      background: rgba(79, 70, 229, 0.1);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Build Duel Layout inside each Team Zone */
+    .build-duel-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .duel-stage-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      height: clamp(82px, 15vh, 118px);
+      flex-shrink: 0;
+    }
+
+    .duel-preview {
+      flex: 1;
+      background: var(--card-ivory);
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 4px 10px;
+    }
+
+    .duel-preview.correct-card {
+      background: #ecfdf5;
+      border-color: #10b981;
+    }
+
+    .duel-preview.wrong-card {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .duel-preview .zhuyin-stack {
+      font-size: clamp(24px, 3.6vh, 34px);
+    }
+
+    .duel-placeholder {
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .duel-stage-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .duel-clear-btn {
+      flex: 1;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 41, 75, 0.9);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .duel-submit-btn {
+      flex: 1.4;
+      border-radius: 10px;
+      border: 1.5px solid #fde68a;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .duel-submit-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .duel-keypad {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .duel-kb-group {
+      border-radius: 11px;
+      padding: 4px 5px;
+      display: grid;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .duel-kb-init {
+      flex: 3;
+      background: rgba(255, 247, 237, 0.94);
+      border: 1.5px solid #fdba74;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    .duel-kb-med {
+      flex: 1;
+      background: rgba(240, 249, 255, 0.94);
+      border: 1.5px solid #7dd3fc;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: 1fr;
+    }
+
+    .duel-kb-fin {
+      flex: 2;
+      background: rgba(240, 253, 244, 0.94);
+      border: 1.5px solid #86efac;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .duel-key {
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 7px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: clamp(13px, 1.8vw, 20px);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      transition: transform 0.06s ease;
+    }
+
+    .duel-key:active:not(:disabled) { transform: scale(0.93); }
+    .duel-key:disabled { opacity: 0.25; cursor: not-allowed; }
+    .duel-kb-init .duel-key.active { background: #ea580c; color: #ffffff; border-color: #c2410c; }
+    .duel-kb-med .duel-key.active  { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .duel-kb-fin .duel-key.active  { background: #16a34a; color: #ffffff; border-color: #15803d; }
+
+    /* Start / Team Picker Overlay (Full-Width Left/Right Split) */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 2px 6px;
+    }
+
+    .start-info-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(15, 23, 48, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 7px 14px;
+      flex-shrink: 0;
+    }
+
+    .team-picker-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .picker-col {
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .picker-col.left {
+      background: linear-gradient(165deg, rgba(136, 19, 55, 0.36), rgba(15, 20, 44, 0.85));
+      border: 2px solid var(--red-border);
+    }
+
+    .picker-col.right {
+      background: linear-gradient(165deg, rgba(12, 74, 110, 0.38), rgba(15, 20, 44, 0.85));
+      border: 2px solid var(--blue-border);
+    }
+
+    .picker-heading {
+      font-size: clamp(14px, 1.5vw, 17px);
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .picker-col.left .picker-heading { color: #fda4af; }
+    .picker-col.right .picker-heading { color: #7dd3fc; }
+
+    .picker-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .food-option-btn {
+      flex: 1;
+      min-height: 0;
+      border-radius: 14px;
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      background: var(--card-ivory);
+      color: #1e293b;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(180, 83, 9, 0.25);
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .food-option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .food-option-btn .food-emoji {
+      font-size: clamp(20px, 2.8vh, 28px);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .food-option-btn .food-labels {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+
+    .food-option-btn .food-zh {
+      font-size: clamp(15px, 2vh, 20px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .food-option-btn .food-en {
+      font-size: clamp(11px, 1.4vh, 14px);
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .picker-col.left .food-option-btn.selected {
+      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.35);
+    }
+
+    .picker-col.right .food-option-btn.selected {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+    }
+
+    .food-option-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .start-cta-row {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 4px;
+      flex-shrink: 0;
+    }
+
+    .start-game-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #dc2626 100%);
+      color: #ffffff;
+      border: 2px solid #fef08a;
+      border-radius: 999px;
+      padding: 13px 44px;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(234, 88, 12, 0.55);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .start-game-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .start-game-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 3-Second Countdown Overlay */
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(11, 16, 38, 0.92);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .countdown-label {
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.08em;
+    }
+
+    .countdown-num {
+      font-size: clamp(86px, 18vh, 150px);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 60%, #ea580c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(245, 158, 11, 0.55));
+      animation: countPop 0.85s ease-out;
+    }
+
+    @keyframes countPop {
+      0%   { transform: scale(0.5); opacity: 0; }
+      35%  { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Victory Overlay */
+    .victory-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(11, 16, 38, 0.9);
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .victory-card {
+      background: linear-gradient(160deg, #1e1b4b, #0f172a);
+      border: 2px solid #fbbf24;
+      border-radius: 24px;
+      padding: 28px 34px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(251, 191, 36, 0.25);
+    }
+
+    .victory-trophy {
+      font-size: 62px;
+      line-height: 1;
+    }
+
+    .victory-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      color: #fef08a;
+    }
+
+    .victory-score {
+      font-size: 20px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 22, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-box {
+      background: #131a38;
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fef08a;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .opt-chip {
+      background: rgba(30, 41, 75, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .opt-chip.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: #fef08a;
+      color: #ffffff;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(253, 230, 138, 0.5);
+      line-height: 1;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative Night Market Lanterns -->
+  <div class="lantern-garland" aria-hidden="true">
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+    <span class="lantern-dot"></span><span class="lantern-dot"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title">DONG ZHUYIN</span>
+        <span class="brand-badge" id="brand-badge">對戰模式</span>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="mode-tap-btn">⚡ 聽音搶拍</button>
+        <button type="button" class="mode-btn" id="mode-build-btn">🧩 拼合對決</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="tool-btn" id="scope-open-btn">📚 範圍：全部</button>
+        <button type="button" class="tool-btn" id="pinyin-toggle-btn">拼音：關</button>
+        <button type="button" class="tool-btn active-on" id="bgm-toggle-btn">🎵 音樂：開</button>
+        <button type="button" class="tool-btn" id="lang-toggle-btn">🌐 EN</button>
+        <button type="button" class="tool-btn" id="reset-btn">↺ 重置</button>
+        <button type="button" class="tool-btn" id="fullscreen-btn">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <!-- Scoreboard & Center Controls -->
+    <section class="scoreboard-bar">
+      <div class="score-main-row">
+        <div class="team-box left">
+          <div class="team-meta">
+            <span class="team-name-zh" id="left-name-zh">🧈 臭豆腐隊</span>
+            <span class="team-name-en" id="left-name-en">Team Stinky Tofu</span>
+          </div>
+          <span class="team-score-badge left" id="left-score">0</span>
+        </div>
+
+        <div class="center-controls">
+          <span class="status-chip" id="center-status-chip">準備就緒</span>
+          <button type="button" class="center-pill btn-replay hidden" id="replay-btn">🔊 重聽題目</button>
+          <span class="answer-chip hidden" id="answer-chip">答案：ㄅㄚ</span>
+          <button type="button" class="center-pill btn-next hidden" id="next-round-btn">下一題 ➔</button>
+        </div>
+
+        <div class="team-box right">
+          <span class="team-score-badge right" id="right-score">0</span>
+          <div class="team-meta">
+            <span class="team-name-zh" id="right-name-zh">🧋 珍珠奶茶隊</span>
+            <span class="team-name-en" id="right-name-en">Team Boba Milk Tea</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tug-bar-track">
+        <div class="tug-left" id="tug-left"></div>
+        <div class="tug-right"></div>
+      </div>
+    </section>
+
+    <!-- Main Arena -->
+    <main class="arena-wrapper is-idle" id="arena-wrapper">
+      <!-- Active Left / Right Battle Zones -->
+      <div class="battle-arena" id="battle-arena">
+        <section class="team-zone left-zone" id="left-zone">
+          <div class="zone-banner hidden" id="left-banner">
+            <div class="zone-banner-pill" id="left-banner-pill"></div>
+          </div>
+          <div class="tap-grid count-4" id="left-tap-grid"></div>
+          <div class="build-duel-panel hidden" id="left-build-panel"></div>
+        </section>
+
+        <section class="team-zone right-zone" id="right-zone">
+          <div class="zone-banner hidden" id="right-banner">
+            <div class="zone-banner-pill" id="right-banner-pill"></div>
+          </div>
+          <div class="tap-grid count-4" id="right-tap-grid"></div>
+          <div class="build-duel-panel hidden" id="right-build-panel"></div>
+        </section>
+      </div>
+
+      <!-- Start / Team Picker Overlay -->
+      <section class="start-overlay" id="start-overlay">
+        <div class="start-info-bar" id="start-info-bar">
+          ⚡ 聽音搶拍 ｜ 範圍：全部單元 ｜ 目標：10 分
+        </div>
+
+        <div class="team-picker-split">
+          <div class="picker-col left">
+            <div class="picker-heading" id="picker-left-heading">🔴 左隊請選隊名（可同時點選）</div>
+            <div class="picker-list" id="left-picker-list"></div>
+          </div>
+
+          <div class="picker-col right">
+            <div class="picker-heading" id="picker-right-heading">🔵 右隊請選隊名（可同時點選）</div>
+            <div class="picker-list" id="right-picker-list"></div>
+          </div>
+        </div>
+
+        <div class="start-cta-row">
+          <button type="button" class="start-game-btn" id="start-game-btn">▶ 開始遊戲</button>
+        </div>
+      </section>
+
+      <!-- 3-Second Countdown Overlay -->
+      <section class="countdown-overlay hidden" id="countdown-overlay">
+        <div class="countdown-label" id="countdown-label">準備搶答！</div>
+        <div class="countdown-num" id="countdown-num">3</div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section class="victory-overlay hidden" id="victory-overlay">
+        <div class="victory-card">
+          <div class="victory-trophy">🏆</div>
+          <div class="victory-title" id="victory-title">獲勝！</div>
+          <div class="victory-score" id="victory-score">10 : 6</div>
+          <button type="button" class="start-game-btn" id="play-again-btn">再玩一局</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">DONGWEIXIN@2026</footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">遊戲範圍與設定</span>
+        <button type="button" class="modal-close" id="modal-close-btn">完成</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="setting-section-title" id="sec-scope-title">累積單元範圍（U1 – U11）</div>
+          <div class="chip-wrap" id="modal-scope-chips"></div>
+        </div>
+        <div>
+          <div class="setting-section-title" id="sec-cards-title">聽音搶拍卡片數量</div>
+          <div class="chip-wrap" id="modal-cards-chips"></div>
+        </div>
+        <div>
+          <div class="setting-section-title" id="sec-target-title">獲勝目標分數</div>
+          <div class="chip-wrap" id="modal-target-chips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Bopomofo Curriculum Data (409 Valid Syllables, U1–U11)
+    // =========================================================================
+    const INITIALS = [
+      'ㄅ','ㄆ','ㄇ','ㄈ','ㄉ','ㄊ','ㄋ',
+      'ㄌ','ㄍ','ㄎ','ㄏ','ㄐ','ㄑ','ㄒ',
+      'ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ'
+    ];
+    const MEDIALS = ['ㄧ','ㄨ','ㄩ'];
+    const FINALS = [
+      'ㄚ','ㄛ','ㄜ','ㄝ','ㄞ','ㄟ','ㄠ',
+      'ㄡ','ㄢ','ㄣ','ㄤ','ㄥ','ㄦ'
+    ];
+    const SYLLABIC_INITIALS = ['ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ'];
+
+    const SINGLE_SLUG = {
+      'ㄅ':'b','ㄆ':'p','ㄇ':'m','ㄈ':'f','ㄉ':'d','ㄊ':'t','ㄋ':'n','ㄌ':'l',
+      'ㄍ':'g','ㄎ':'k','ㄏ':'h','ㄐ':'j','ㄑ':'q','ㄒ':'x',
+      'ㄓ':'zhi','ㄔ':'chi','ㄕ':'shi','ㄖ':'ri','ㄗ':'zi','ㄘ':'ci','ㄙ':'si',
+      'ㄧ':'yi','ㄨ':'wu','ㄩ':'yu',
+      'ㄚ':'a','ㄛ':'o','ㄜ':'ee','ㄝ':'e','ㄞ':'ai','ㄟ':'ei','ㄠ':'ao',
+      'ㄡ':'ou','ㄢ':'an','ㄣ':'en','ㄤ':'ang','ㄥ':'eng','ㄦ':'er'
+    };
+
+    const UNITS = [
+      { id: 1,  label: 'U1 ㄚㄧㄨㄞㄠ', symbols: ['ㄚ','ㄧ','ㄨ','ㄞ','ㄠ'] },
+      { id: 2,  label: 'U2 ㄅㄉㄆㄊ',   symbols: ['ㄅ','ㄉ','ㄆ','ㄊ'] },
+      { id: 3,  label: 'U3 ㄛㄜㄝㄡㄟ', symbols: ['ㄛ','ㄜ','ㄝ','ㄡ','ㄟ'] },
+      { id: 4,  label: 'U4 ㄏㄎㄍ',     symbols: ['ㄏ','ㄎ','ㄍ'] },
+      { id: 5,  label: 'U5 ㄢㄣㄤㄥ',   symbols: ['ㄢ','ㄣ','ㄤ','ㄥ'] },
+      { id: 6,  label: 'U6 ㄙㄘㄗ',     symbols: ['ㄙ','ㄘ','ㄗ'] },
+      { id: 7,  label: 'U7 ㄕㄔㄓ',     symbols: ['ㄕ','ㄔ','ㄓ'] },
+      { id: 8,  label: 'U8 ㄒㄑㄐ',     symbols: ['ㄒ','ㄑ','ㄐ'] },
+      { id: 9,  label: 'U9 ㄇㄋㄈㄌ',   symbols: ['ㄇ','ㄋ','ㄈ','ㄌ'] },
+      { id: 10, label: 'U10 ㄩ',        symbols: ['ㄩ'] },
+      { id: 11, label: 'U11 ㄖㄦ',      symbols: ['ㄖ','ㄦ'] }
+    ];
+
+    const BLENDED_LIST = [
+      ['','ㄧ','ㄚ','ya'],['','ㄧ','ㄞ','yai'],['','ㄧ','ㄠ','yao'],['','ㄧ','ㄛ','yo'],['','ㄧ','ㄝ','ye'],['','ㄧ','ㄡ','you'],['','ㄧ','ㄢ','yan'],['','ㄧ','ㄣ','yin'],['','ㄧ','ㄤ','yang'],['','ㄧ','ㄥ','ying'],
+      ['','ㄨ','ㄚ','wa'],['','ㄨ','ㄞ','wai'],['','ㄨ','ㄛ','wo'],['','ㄨ','ㄟ','wei'],['','ㄨ','ㄢ','wan'],['','ㄨ','ㄣ','wen'],['','ㄨ','ㄤ','wang'],['','ㄨ','ㄥ','weng'],
+      ['','ㄩ','ㄝ','yue'],['','ㄩ','ㄢ','yuan'],['','ㄩ','ㄣ','yun'],['','ㄩ','ㄥ','yong'],
+      ['ㄅ','','ㄚ','ba'],['ㄅ','ㄧ','','bi'],['ㄅ','ㄨ','','bu'],['ㄅ','','ㄞ','bai'],['ㄅ','','ㄠ','bao'],['ㄅ','ㄧ','ㄠ','biao'],['ㄅ','','ㄛ','bo'],['ㄅ','ㄧ','ㄝ','bie'],['ㄅ','','ㄟ','bei'],['ㄅ','','ㄢ','ban'],['ㄅ','ㄧ','ㄢ','bian'],['ㄅ','','ㄣ','ben'],['ㄅ','ㄧ','ㄣ','bin'],['ㄅ','','ㄤ','bang'],['ㄅ','','ㄥ','beng'],['ㄅ','ㄧ','ㄥ','bing'],
+      ['ㄆ','','ㄚ','pa'],['ㄆ','ㄧ','','pi'],['ㄆ','ㄨ','','pu'],['ㄆ','','ㄞ','pai'],['ㄆ','','ㄠ','pao'],['ㄆ','ㄧ','ㄠ','piao'],['ㄆ','','ㄛ','po'],['ㄆ','ㄧ','ㄝ','pie'],['ㄆ','','ㄡ','pou'],['ㄆ','','ㄟ','pei'],['ㄆ','','ㄢ','pan'],['ㄆ','ㄧ','ㄢ','pian'],['ㄆ','','ㄣ','pen'],['ㄆ','ㄧ','ㄣ','pin'],['ㄆ','','ㄤ','pang'],['ㄆ','','ㄥ','peng'],['ㄆ','ㄧ','ㄥ','ping'],
+      ['ㄇ','','ㄚ','ma'],['ㄇ','ㄧ','','mi'],['ㄇ','ㄨ','','mu'],['ㄇ','','ㄞ','mai'],['ㄇ','','ㄠ','mao'],['ㄇ','ㄧ','ㄠ','miao'],['ㄇ','','ㄛ','mo'],['ㄇ','','ㄜ','me'],['ㄇ','ㄧ','ㄝ','mie'],['ㄇ','','ㄡ','mou'],['ㄇ','ㄧ','ㄡ','miu'],['ㄇ','','ㄟ','mei'],['ㄇ','','ㄢ','man'],['ㄇ','ㄧ','ㄢ','mian'],['ㄇ','','ㄣ','men'],['ㄇ','ㄧ','ㄣ','min'],['ㄇ','','ㄤ','mang'],['ㄇ','','ㄥ','meng'],['ㄇ','ㄧ','ㄥ','ming'],
+      ['ㄈ','','ㄚ','fa'],['ㄈ','ㄨ','','fu'],['ㄈ','','ㄛ','fo'],['ㄈ','','ㄡ','fou'],['ㄈ','','ㄟ','fei'],['ㄈ','','ㄢ','fan'],['ㄈ','','ㄣ','fen'],['ㄈ','','ㄤ','fang'],['ㄈ','','ㄥ','feng'],
+      ['ㄉ','','ㄚ','da'],['ㄉ','ㄧ','','di'],['ㄉ','ㄨ','','du'],['ㄉ','','ㄞ','dai'],['ㄉ','','ㄠ','dao'],['ㄉ','ㄧ','ㄠ','diao'],['ㄉ','','ㄜ','de'],['ㄉ','ㄨ','ㄛ','duo'],['ㄉ','ㄧ','ㄝ','die'],['ㄉ','','ㄡ','dou'],['ㄉ','ㄧ','ㄡ','diu'],['ㄉ','','ㄟ','dei'],['ㄉ','ㄨ','ㄟ','dui'],['ㄉ','','ㄢ','dan'],['ㄉ','ㄧ','ㄢ','dian'],['ㄉ','ㄨ','ㄢ','duan'],['ㄉ','ㄨ','ㄣ','dun'],['ㄉ','','ㄤ','dang'],['ㄉ','','ㄥ','deng'],['ㄉ','ㄧ','ㄥ','ding'],['ㄉ','ㄨ','ㄥ','dong'],
+      ['ㄊ','','ㄚ','ta'],['ㄊ','ㄧ','','ti'],['ㄊ','ㄨ','','tu'],['ㄊ','','ㄞ','tai'],['ㄊ','','ㄠ','tao'],['ㄊ','ㄧ','ㄠ','tiao'],['ㄊ','','ㄜ','te'],['ㄊ','ㄨ','ㄛ','tuo'],['ㄊ','ㄧ','ㄝ','tie'],['ㄊ','','ㄡ','tou'],['ㄊ','ㄨ','ㄟ','tui'],['ㄊ','','ㄢ','tan'],['ㄊ','ㄧ','ㄢ','tian'],['ㄊ','ㄨ','ㄢ','tuan'],['ㄊ','ㄨ','ㄣ','tun'],['ㄊ','','ㄤ','tang'],['ㄊ','','ㄥ','teng'],['ㄊ','ㄧ','ㄥ','ting'],['ㄊ','ㄨ','ㄥ','tong'],
+      ['ㄋ','','ㄚ','na'],['ㄋ','ㄧ','','ni'],['ㄋ','ㄨ','','nu'],['ㄋ','ㄩ','','nv'],['ㄋ','','ㄞ','nai'],['ㄋ','','ㄠ','nao'],['ㄋ','ㄧ','ㄠ','niao'],['ㄋ','','ㄜ','ne'],['ㄋ','ㄨ','ㄛ','nuo'],['ㄋ','ㄧ','ㄝ','nie'],['ㄋ','ㄩ','ㄝ','nve'],['ㄋ','','ㄡ','nou'],['ㄋ','ㄧ','ㄡ','niu'],['ㄋ','','ㄟ','nei'],['ㄋ','','ㄢ','nan'],['ㄋ','ㄧ','ㄢ','nian'],['ㄋ','ㄨ','ㄢ','nuan'],['ㄋ','','ㄣ','nen'],['ㄋ','ㄧ','ㄣ','nin'],['ㄋ','','ㄤ','nang'],['ㄋ','ㄧ','ㄤ','niang'],['ㄋ','','ㄥ','neng'],['ㄋ','ㄧ','ㄥ','ning'],['ㄋ','ㄨ','ㄥ','nong'],
+      ['ㄌ','','ㄚ','la'],['ㄌ','ㄧ','','li'],['ㄌ','ㄨ','','lu'],['ㄌ','ㄩ','','lv'],['ㄌ','ㄧ','ㄚ','lia'],['ㄌ','','ㄞ','lai'],['ㄌ','','ㄠ','lao'],['ㄌ','ㄧ','ㄠ','liao'],['ㄌ','','ㄛ','lo'],['ㄌ','','ㄜ','le'],['ㄌ','ㄨ','ㄛ','luo'],['ㄌ','ㄧ','ㄝ','lie'],['ㄌ','ㄩ','ㄝ','lve'],['ㄌ','','ㄡ','lou'],['ㄌ','ㄧ','ㄡ','liu'],['ㄌ','','ㄟ','lei'],['ㄌ','','ㄢ','lan'],['ㄌ','ㄧ','ㄢ','lian'],['ㄌ','ㄨ','ㄢ','luan'],['ㄌ','ㄩ','ㄢ','lvan'],['ㄌ','ㄧ','ㄣ','lin'],['ㄌ','ㄨ','ㄣ','lun'],['ㄌ','','ㄤ','lang'],['ㄌ','ㄧ','ㄤ','liang'],['ㄌ','','ㄥ','leng'],['ㄌ','ㄧ','ㄥ','ling'],['ㄌ','ㄨ','ㄥ','long'],
+      ['ㄍ','','ㄚ','ga'],['ㄍ','ㄨ','','gu'],['ㄍ','ㄨ','ㄚ','gua'],['ㄍ','','ㄞ','gai'],['ㄍ','ㄨ','ㄞ','guai'],['ㄍ','','ㄠ','gao'],['ㄍ','','ㄜ','ge'],['ㄍ','ㄨ','ㄛ','guo'],['ㄍ','','ㄡ','gou'],['ㄍ','','ㄟ','gei'],['ㄍ','ㄨ','ㄟ','gui'],['ㄍ','','ㄢ','gan'],['ㄍ','ㄨ','ㄢ','guan'],['ㄍ','','ㄣ','gen'],['ㄍ','ㄨ','ㄣ','gun'],['ㄍ','','ㄤ','gang'],['ㄍ','ㄨ','ㄤ','guang'],['ㄍ','','ㄥ','geng'],['ㄍ','ㄨ','ㄥ','gong'],
+      ['ㄎ','','ㄚ','ka'],['ㄎ','ㄨ','','ku'],['ㄎ','ㄨ','ㄚ','kua'],['ㄎ','','ㄞ','kai'],['ㄎ','ㄨ','ㄞ','kuai'],['ㄎ','','ㄠ','kao'],['ㄎ','','ㄜ','ke'],['ㄎ','ㄨ','ㄛ','kuo'],['ㄎ','','ㄡ','kou'],['ㄎ','ㄨ','ㄟ','kui'],['ㄎ','','ㄢ','kan'],['ㄎ','ㄨ','ㄢ','kuan'],['ㄎ','','ㄣ','ken'],['ㄎ','ㄨ','ㄣ','kun'],['ㄎ','','ㄤ','kang'],['ㄎ','ㄨ','ㄤ','kuang'],['ㄎ','','ㄥ','keng'],['ㄎ','ㄨ','ㄥ','kong'],
+      ['ㄏ','','ㄚ','ha'],['ㄏ','ㄨ','','hu'],['ㄏ','ㄨ','ㄚ','hua'],['ㄏ','','ㄞ','hai'],['ㄏ','ㄨ','ㄞ','huai'],['ㄏ','','ㄠ','hao'],['ㄏ','','ㄜ','he'],['ㄏ','ㄨ','ㄛ','huo'],['ㄏ','','ㄡ','hou'],['ㄏ','','ㄟ','hei'],['ㄏ','ㄨ','ㄟ','hui'],['ㄏ','','ㄢ','han'],['ㄏ','ㄨ','ㄢ','huan'],['ㄏ','','ㄣ','hen'],['ㄏ','ㄨ','ㄣ','hun'],['ㄏ','','ㄤ','hang'],['ㄏ','ㄨ','ㄤ','huang'],['ㄏ','','ㄥ','heng'],['ㄏ','ㄨ','ㄥ','hong'],
+      ['ㄐ','ㄧ','','ji'],['ㄐ','ㄧ','ㄚ','jia'],['ㄐ','ㄧ','ㄠ','jiao'],['ㄐ','ㄧ','ㄝ','jie'],['ㄐ','ㄧ','ㄡ','jiu'],['ㄐ','ㄧ','ㄢ','jian'],['ㄐ','ㄧ','ㄣ','jin'],['ㄐ','ㄧ','ㄤ','jiang'],['ㄐ','ㄧ','ㄥ','jing'],['ㄐ','ㄩ','','ju'],['ㄐ','ㄩ','ㄝ','jue'],['ㄐ','ㄩ','ㄢ','juan'],['ㄐ','ㄩ','ㄣ','jun'],['ㄐ','ㄩ','ㄥ','jiong'],
+      ['ㄑ','ㄧ','','qi'],['ㄑ','ㄧ','ㄚ','qia'],['ㄑ','ㄧ','ㄠ','qiao'],['ㄑ','ㄧ','ㄝ','qie'],['ㄑ','ㄧ','ㄡ','qiu'],['ㄑ','ㄧ','ㄢ','qian'],['ㄑ','ㄧ','ㄣ','qin'],['ㄑ','ㄧ','ㄤ','qiang'],['ㄑ','ㄧ','ㄥ','qing'],['ㄑ','ㄩ','','qu'],['ㄑ','ㄩ','ㄝ','que'],['ㄑ','ㄩ','ㄢ','quan'],['ㄑ','ㄩ','ㄣ','qun'],['ㄑ','ㄩ','ㄥ','qiong'],
+      ['ㄒ','ㄧ','','xi'],['ㄒ','ㄧ','ㄚ','xia'],['ㄒ','ㄧ','ㄠ','xiao'],['ㄒ','ㄧ','ㄝ','xie'],['ㄒ','ㄧ','ㄡ','xiu'],['ㄒ','ㄧ','ㄢ','xian'],['ㄒ','ㄧ','ㄣ','xin'],['ㄒ','ㄧ','ㄤ','xiang'],['ㄒ','ㄧ','ㄥ','xing'],['ㄒ','ㄩ','','xu'],['ㄒ','ㄩ','ㄝ','xue'],['ㄒ','ㄩ','ㄢ','xuan'],['ㄒ','ㄩ','ㄣ','xun'],['ㄒ','ㄩ','ㄥ','xiong'],
+      ['ㄓ','','ㄚ','zha'],['ㄓ','ㄨ','','zhu'],['ㄓ','ㄨ','ㄚ','zhua'],['ㄓ','','ㄞ','zhai'],['ㄓ','ㄨ','ㄞ','zhuai'],['ㄓ','','ㄠ','zhao'],['ㄓ','','ㄜ','zhe'],['ㄓ','ㄨ','ㄛ','zhuo'],['ㄓ','','ㄡ','zhou'],['ㄓ','','ㄟ','zhei'],['ㄓ','ㄨ','ㄟ','zhui'],['ㄓ','','ㄢ','zhan'],['ㄓ','ㄨ','ㄢ','zhuan'],['ㄓ','','ㄣ','zhen'],['ㄓ','ㄨ','ㄣ','zhun'],['ㄓ','','ㄤ','zhang'],['ㄓ','ㄨ','ㄤ','zhuang'],['ㄓ','','ㄥ','zheng'],['ㄓ','ㄨ','ㄥ','zhong'],
+      ['ㄔ','','ㄚ','cha'],['ㄔ','ㄨ','','chu'],['ㄔ','ㄨ','ㄚ','chua'],['ㄔ','','ㄞ','chai'],['ㄔ','ㄨ','ㄞ','chuai'],['ㄔ','','ㄠ','chao'],['ㄔ','','ㄜ','che'],['ㄔ','ㄨ','ㄛ','chuo'],['ㄔ','','ㄡ','chou'],['ㄔ','ㄨ','ㄟ','chui'],['ㄔ','','ㄢ','chan'],['ㄔ','ㄨ','ㄢ','chuan'],['ㄔ','','ㄣ','chen'],['ㄔ','ㄨ','ㄣ','chun'],['ㄔ','','ㄤ','chang'],['ㄔ','ㄨ','ㄤ','chuang'],['ㄔ','','ㄥ','cheng'],['ㄔ','ㄨ','ㄥ','chong'],
+      ['ㄕ','','ㄚ','sha'],['ㄕ','ㄨ','','shu'],['ㄕ','ㄨ','ㄚ','shua'],['ㄕ','','ㄞ','shai'],['ㄕ','ㄨ','ㄞ','shuai'],['ㄕ','','ㄠ','shao'],['ㄕ','','ㄜ','she'],['ㄕ','ㄨ','ㄛ','shuo'],['ㄕ','','ㄡ','shou'],['ㄕ','','ㄟ','shei'],['ㄕ','ㄨ','ㄟ','shui'],['ㄕ','','ㄢ','shan'],['ㄕ','ㄨ','ㄢ','shuan'],['ㄕ','','ㄣ','shen'],['ㄕ','ㄨ','ㄣ','shun'],['ㄕ','','ㄤ','shang'],['ㄕ','ㄨ','ㄤ','shuang'],['ㄕ','','ㄥ','sheng'],
+      ['ㄖ','ㄨ','','ru'],['ㄖ','','ㄠ','rao'],['ㄖ','','ㄜ','re'],['ㄖ','ㄨ','ㄛ','ruo'],['ㄖ','','ㄡ','rou'],['ㄖ','ㄨ','ㄟ','rui'],['ㄖ','','ㄢ','ran'],['ㄖ','ㄨ','ㄢ','ruan'],['ㄖ','','ㄣ','ren'],['ㄖ','ㄨ','ㄣ','run'],['ㄖ','','ㄤ','rang'],['ㄖ','','ㄥ','reng'],['ㄖ','ㄨ','ㄥ','rong'],
+      ['ㄗ','','ㄚ','za'],['ㄗ','ㄨ','','zu'],['ㄗ','','ㄞ','zai'],['ㄗ','','ㄠ','zao'],['ㄗ','','ㄜ','ze'],['ㄗ','ㄨ','ㄛ','zuo'],['ㄗ','','ㄡ','zou'],['ㄗ','','ㄟ','zei'],['ㄗ','ㄨ','ㄟ','zui'],['ㄗ','','ㄢ','zan'],['ㄗ','ㄨ','ㄢ','zuan'],['ㄗ','','ㄣ','zen'],['ㄗ','ㄨ','ㄣ','zun'],['ㄗ','','ㄤ','zang'],['ㄗ','','ㄥ','zeng'],['ㄗ','ㄨ','ㄥ','zong'],
+      ['ㄘ','','ㄚ','ca'],['ㄘ','ㄨ','','cu'],['ㄘ','','ㄞ','cai'],['ㄘ','','ㄠ','cao'],['ㄘ','','ㄜ','ce'],['ㄘ','ㄨ','ㄛ','cuo'],['ㄘ','','ㄡ','cou'],['ㄘ','ㄨ','ㄟ','cui'],['ㄘ','','ㄢ','can'],['ㄘ','ㄨ','ㄢ','cuan'],['ㄘ','','ㄣ','cen'],['ㄘ','ㄨ','ㄣ','cun'],['ㄘ','','ㄤ','cang'],['ㄘ','','ㄥ','ceng'],['ㄘ','ㄨ','ㄥ','cong'],
+      ['ㄙ','','ㄚ','sa'],['ㄙ','ㄨ','','su'],['ㄙ','','ㄞ','sai'],['ㄙ','','ㄠ','sao'],['ㄙ','','ㄜ','se'],['ㄙ','ㄨ','ㄛ','suo'],['ㄙ','','ㄡ','sou'],['ㄙ','ㄨ','ㄟ','sui'],['ㄙ','','ㄢ','san'],['ㄙ','ㄨ','ㄢ','suan'],['ㄙ','','ㄣ','sen'],['ㄙ','ㄨ','ㄣ','sun'],['ㄙ','','ㄤ','sang'],['ㄙ','','ㄥ','seng'],['ㄙ','ㄨ','ㄥ','song']
+    ];
+
+    const SYMBOL_UNIT = {};
+    UNITS.forEach(u => u.symbols.forEach(s => { SYMBOL_UNIT[s] = u.id; }));
+
+    const ALL_ITEMS = [];
+    const VALID_MAP = new Map();
+
+    function formatPinyin(key, slug) {
+      if (key === '||ㄜ') return 'e';
+      if (key === '||ㄝ') return 'ê';
+      if (key === '|ㄩ|') return 'yu / ü';
+      return slug.replace(/v/g, 'ü');
+    }
+
+    function registerSyllable(i, m, f, slug) {
+      const key = `${i}|${m}|${f}`;
+      const syms = [i, m, f].filter(Boolean);
+      const maxUnit = Math.max(...syms.map(s => SYMBOL_UNIT[s] || 1));
+      const item = { key, i, m, f, zhuyin: syms.join(''), slug, pinyin: formatPinyin(key, slug), unit: maxUnit };
+      ALL_ITEMS.push(item);
+      VALID_MAP.set(key, item);
+    }
+
+    SYLLABIC_INITIALS.forEach(i => registerSyllable(i, '', '', SINGLE_SLUG[i]));
+    MEDIALS.forEach(m => registerSyllable('', m, '', SINGLE_SLUG[m]));
+    FINALS.forEach(f => registerSyllable('', '', f, SINGLE_SLUG[f]));
+    BLENDED_LIST.forEach(([i, m, f, slug]) => registerSyllable(i, m, f, slug));
+
+    // =========================================================================
+    // 2. Taiwan Night Market Bilingual Team Presets & Localization
+    // =========================================================================
+    const TEAM_PRESETS = [
+      { id: 'tofu',    emoji: '🧈', zh: '臭豆腐隊',   en: 'Team Stinky Tofu' },
+      { id: 'boba',    emoji: '🧋', zh: '珍珠奶茶隊', en: 'Team Boba Milk Tea' },
+      { id: 'xlb',     emoji: '🥟', zh: '小籠包隊',   en: 'Team Xiaolongbao' },
+      { id: 'mango',   emoji: '🥭', zh: '芒果冰隊',   en: 'Team Mango Ice' },
+      { id: 'chicken', emoji: '🍗', zh: '雞排隊',     en: 'Team Fried Chicken' }
+    ];
+
+    const I18N = {
+      zh: {
+        badge: '對戰模式',
+        modeTap: '⚡ 聽音搶拍',
+        modeBuild: '🧩 拼合對決',
+        scopeBtn: s => `📚 範圍：${s}`,
+        scopeAll: '全部',
+        scopeAllFull: '全部單元',
+        scopeU1: 'U1',
+        scopeRange: k => `U1–U${k}`,
+        pinyinOn: '拼音：開',
+        pinyinOff: '拼音：關',
+        bgmOn: '🎵 音樂：開',
+        bgmOff: '🔇 音樂：關',
+        langBtn: '🌐 EN',
+        reset: '↺ 重置',
+        fullscreen: '⛶ 全螢幕',
+        exitFullscreen: '✕ 離開全螢幕',
+        readyChip: '準備就緒',
+        countdownChip: '準備中…',
+        replay: '🔊 重聽題目',
+        answerPrefix: ans => `答案：${ans}`,
+        nextRound: '下一題 ➔',
+        pickerLeft: '🔴 左隊請選隊名（可同時點選）',
+        pickerRight: '🔵 右隊請選隊名（可同時點選）',
+        startGame: '▶ 開始遊戲',
+        getReady: '準備搶答！',
+        winBanner: team => `🎉 ${team.zh} (${team.en}) +1！`,
+        freezeBanner: '❄️ 答錯冷卻中…',
+        buildPlaceholder: '點選下方注音拼合',
+        clear: '清除',
+        submit: '送出搶答',
+        targetUnlimited: '無限',
+        targetScore: n => `${n} 分`,
+        infoBar: (mode, scope, target) => `${mode} ｜ 範圍：${scope} ｜ 目標：${target}`,
+        victoryTitle: team => `${team.emoji} ${team.zh} (${team.en}) 獲勝！`,
+        playAgain: '再玩一局',
+        modalTitle: '遊戲範圍與設定',
+        modalClose: '完成',
+        secScope: '累積單元範圍（U1 – U11）',
+        secCards: '聽音搶拍卡片數量',
+        secTarget: '獲勝目標分數',
+        cardsUnit: n => `${n} 張卡片`
+      },
+      en: {
+        badge: 'Battle Mode',
+        modeTap: '⚡ Tap Race',
+        modeBuild: '🧩 Build Duel',
+        scopeBtn: s => `📚 Scope: ${s}`,
+        scopeAll: 'All',
+        scopeAllFull: 'All Units',
+        scopeU1: 'U1',
+        scopeRange: k => `U1–U${k}`,
+        pinyinOn: 'Pinyin: ON',
+        pinyinOff: 'Pinyin: OFF',
+        bgmOn: '🎵 BGM: ON',
+        bgmOff: '🔇 BGM: OFF',
+        langBtn: '🌐 中文',
+        reset: '↺ Reset',
+        fullscreen: '⛶ Fullscreen',
+        exitFullscreen: '✕ Exit Fullscreen',
+        readyChip: 'Ready',
+        countdownChip: 'Get Ready…',
+        replay: '🔊 Replay',
+        answerPrefix: ans => `Answer: ${ans}`,
+        nextRound: 'Next ➔',
+        pickerLeft: '🔴 Left Team — Pick Your Name',
+        pickerRight: '🔵 Right Team — Pick Your Name',
+        startGame: '▶ Start Game',
+        getReady: 'Get Ready!',
+        winBanner: team => `🎉 ${team.zh} (${team.en}) +1!`,
+        freezeBanner: '❄️ Cooldown…',
+        buildPlaceholder: 'Tap symbols below to build',
+        clear: 'Clear',
+        submit: 'Submit',
+        targetUnlimited: 'Unlimited',
+        targetScore: n => `${n} pts`,
+        infoBar: (mode, scope, target) => `${mode} ｜ Scope: ${scope} ｜ Target: ${target}`,
+        victoryTitle: team => `${team.emoji} ${team.zh} (${team.en}) Wins!`,
+        playAgain: 'Play Again',
+        modalTitle: 'Scope & Settings',
+        modalClose: 'Done',
+        secScope: 'Cumulative Unit Scope (U1 – U11)',
+        secCards: 'Tap Race Card Count',
+        secTarget: 'Winning Target Score',
+        cardsUnit: n => `${n} Cards`
+      }
+    };
+
+    // =========================================================================
+    // 3. State
+    // =========================================================================
+    const state = {
+      lang: 'zh',
+      mode: 'tap',         // 'tap' | 'build'
+      phase: 'idle',       // 'idle' | 'countdown' | 'active' | 'review' | 'victory'
+      scopeMaxUnit: 11,
+      cardCount: 4,        // 4 | 6 | 9
+      targetScore: 10,     // 5 | 10 | 15 | 0 (unlimited)
+      showPinyin: false,
+      bgmEnabled: true,
+      leftTeamId: 'tofu',
+      rightTeamId: 'boba',
+      leftScore: 0,
+      rightScore: 0,
+      target: null,
+      leftOptions: [],
+      rightOptions: [],
+      leftLockedUntil: 0,
+      rightLockedUntil: 0,
+      leftFreezeTimer: null,
+      rightFreezeTimer: null,
+      countdownTimer: null,
+      leftBuild: { i: '', m: '', f: '' },
+      rightBuild: { i: '', m: '', f: '' },
+      lastRoundWinner: null
+    };
+
+    function t() { return I18N[state.lang]; }
+    function getTeam(side) {
+      const id = side === 'left' ? state.leftTeamId : state.rightTeamId;
+      return TEAM_PRESETS.find(p => p.id === id) || TEAM_PRESETS[0];
+    }
+    function getPool() {
+      return ALL_ITEMS.filter(it => it.unit <= state.scopeMaxUnit);
+    }
+
+    // =========================================================================
+    // 4. Audio Engine (Local audio/*.wav + Web Audio SFX + Night Market BGM)
+    // =========================================================================
+    let audioCtx = null;
+    let bgmMasterGain = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let duckResetTimer = null;
+    let syllableAudio = null;
+    const sfxAudio = new Audio();
+
+    const BGM_NORMAL_VOL = 0.04;
+    const BGM_DUCK_VOL = 0.008;
+
+    // Pentatonic cheerful Taiwan Night Market melody (C5 major pentatonic)
+    const BGM_MELODY = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 0,
+      587.33, 659.25, 783.99, 523.25, 659.25, 587.33, 523.25, 0,
+      659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 783.99, 523.25, 0, 392.00, 0
+    ];
+    const BGM_BASS = [
+      261.63, 0, 392.00, 0, 220.00, 0, 329.63, 0,
+      196.00, 0, 293.66, 0, 261.63, 0, 392.00, 0,
+      261.63, 0, 392.00, 0, 220.00, 0, 329.63, 0,
+      174.61, 0, 196.00, 0, 261.63, 0, 196.00, 0
+    ];
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      return audioCtx;
+    }
+
+    function ensureBgmGain() {
+      const ctx = getAudioCtx();
+      if (!ctx) return null;
+      if (!bgmMasterGain) {
+        bgmMasterGain = ctx.createGain();
+        bgmMasterGain.gain.value = BGM_NORMAL_VOL;
+        bgmMasterGain.connect(ctx.destination);
+      }
+      return bgmMasterGain;
+    }
+
+    function duckBgm(durationMs = 1100) {
+      if (!state.bgmEnabled || !bgmMasterGain || !audioCtx) return;
+      bgmMasterGain.gain.setTargetAtTime(BGM_DUCK_VOL, audioCtx.currentTime, 0.04);
+      if (duckResetTimer) clearTimeout(duckResetTimer);
+      duckResetTimer = setTimeout(() => {
+        if (state.bgmEnabled && bgmMasterGain && audioCtx) {
+          bgmMasterGain.gain.setTargetAtTime(BGM_NORMAL_VOL, audioCtx.currentTime, 0.14);
+        }
+      }, durationMs);
+    }
+
+    function playBgmStep() {
+      if (!state.bgmEnabled) return;
+      const ctx = getAudioCtx();
+      const master = ensureBgmGain();
+      if (!ctx || !master || ctx.state !== 'running') return;
+
+      const now = ctx.currentTime;
+      const idx = bgmStep % BGM_MELODY.length;
+      const melFreq = BGM_MELODY[idx];
+      const bassFreq = BGM_BASS[idx];
+      bgmStep++;
+
+      if (melFreq > 0) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(melFreq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.75, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+
+      if (bassFreq > 0) {
+        const oscB = ctx.createOscillator();
+        const gB = ctx.createGain();
+        oscB.type = 'sine';
+        oscB.frequency.setValueAtTime(bassFreq, now);
+        gB.gain.setValueAtTime(0.001, now);
+        gB.gain.linearRampToValueAtTime(0.55, now + 0.02);
+        gB.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        oscB.connect(gB);
+        gB.connect(master);
+        oscB.start(now);
+        oscB.stop(now + 0.36);
+      }
+    }
+
+    function startBgm() {
+      if (!state.bgmEnabled || bgmTimer) return;
+      const ctx = getAudioCtx();
+      const master = ensureBgmGain();
+      if (!ctx || !master) return;
+      if (ctx.state !== 'running') {
+        ctx.resume().then(() => {
+          if (state.bgmEnabled && !bgmTimer && ctx.state === 'running') {
+            startBgm();
+          }
+        }).catch(() => {});
+        return;
+      }
+      master.gain.setTargetAtTime(BGM_NORMAL_VOL, ctx.currentTime, 0.08);
+      playBgmStep();
+      bgmTimer = setInterval(playBgmStep, 254);
+    }
+
+    function stopBgm() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      if (bgmMasterGain && audioCtx) {
+        bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    function unlockAndStartBgm() {
+      if (!state.bgmEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'running') {
+        startBgm();
+      } else {
+        ctx.resume().then(() => {
+          if (state.bgmEnabled && ctx.state === 'running') {
+            startBgm();
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function playSynthTone(freq, dur, type = 'sine', vol = 0.22) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playCountdownBeep(isGo) {
+      if (isGo) {
+        playSynthTone(880, 0.22, 'triangle', 0.24);
+      } else {
+        playSynthTone(523.25, 0.13, 'sine', 0.18);
+      }
+    }
+
+    function playVictoryFanfare() {
+      duckBgm(1600);
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        setTimeout(() => playSynthTone(f, idx === 3 ? 0.45 : 0.14, 'triangle', 0.24), idx * 120);
+      });
+    }
+
+    function playSfx(kind) {
+      duckBgm(750);
+      sfxAudio.pause();
+      sfxAudio.currentTime = 0;
+      const path = kind === 'correct' ? 'audio/correct.wav' : 'audio/incorrect.wav';
+      sfxAudio.onerror = () => {
+        if (kind === 'correct') {
+          playSynthTone(659.25, 0.12, 'triangle', 0.22);
+          setTimeout(() => playSynthTone(987.77, 0.22, 'triangle', 0.22), 95);
+        } else {
+          playSynthTone(240, 0.18, 'sawtooth', 0.14);
+        }
+      };
+      sfxAudio.src = path;
+      sfxAudio.load();
+      const p = sfxAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    function stopSyllableAudio() {
+      if (syllableAudio) {
+        syllableAudio.onerror = null;
+        syllableAudio.pause();
+        syllableAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playSyllable(slug, zhuyinText) {
+      duckBgm(1150);
+      stopSyllableAudio();
+      const candidates = [`audio/${slug}.wav`, `audio/${slug}.mp3`];
+      let idx = 0;
+      const audio = new Audio();
+      syllableAudio = audio;
+
+      const tryNext = () => {
+        if (syllableAudio !== audio) return;
+        if (idx >= candidates.length) {
+          speakFallback(zhuyinText);
+          return;
+        }
+        audio.src = candidates[idx++];
+        audio.load();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(err => {
+            if (err && err.name === 'NotAllowedError') speakFallback(zhuyinText);
+          });
+        }
+      };
+
+      audio.onerror = tryNext;
+      tryNext();
+    }
+
+    // =========================================================================
+    // 5. Helpers & Rendering
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildZhuyinStackHTML(item) {
+      let html = '<div class="zhuyin-stack">';
+      if (item.i) html += `<span class="c-init">${item.i}</span>`;
+      if (item.m) html += `<span class="c-med">${item.m}</span>`;
+      if (item.f) html += `<span class="c-fin">${item.f}</span>`;
+      html += '</div>';
+      if (state.showPinyin && item.pinyin) {
+        html += `<span class="pinyin-tag">${item.pinyin}</span>`;
+      }
+      return html;
+    }
+
+    function getScopeShortText() {
+      const tr = t();
+      if (state.scopeMaxUnit === 11) return tr.scopeAll;
+      if (state.scopeMaxUnit === 1) return tr.scopeU1;
+      return tr.scopeRange(state.scopeMaxUnit);
+    }
+
+    function updateTeamDisplays() {
+      const lt = getTeam('left');
+      const rt = getTeam('right');
+      document.getElementById('left-name-zh').textContent = `${lt.emoji} ${lt.zh}`;
+      document.getElementById('left-name-en').textContent = lt.en;
+      document.getElementById('right-name-zh').textContent = `${rt.emoji} ${rt.zh}`;
+      document.getElementById('right-name-en').textContent = rt.en;
+    }
+
+    function updateScoresUI() {
+      document.getElementById('left-score').textContent = state.leftScore;
+      document.getElementById('right-score').textContent = state.rightScore;
+      const total = state.leftScore + state.rightScore;
+      let pct = 50;
+      if (total > 0) {
+        pct = Math.max(10, Math.min(90, (state.leftScore / total) * 100));
+      }
+      document.getElementById('tug-left').style.width = `${pct}%`;
+    }
+
+    function renderTeamPickers() {
+      ['left', 'right'].forEach(side => {
+        const container = document.getElementById(`${side}-picker-list`);
+        container.innerHTML = '';
+        const ownId = side === 'left' ? state.leftTeamId : state.rightTeamId;
+        const otherId = side === 'left' ? state.rightTeamId : state.leftTeamId;
+
+        TEAM_PRESETS.forEach(preset => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'food-option-btn' + (preset.id === ownId ? ' selected' : '');
+          btn.disabled = preset.id === otherId;
+          btn.innerHTML = `
+            <span class="food-emoji">${preset.emoji}</span>
+            <span class="food-labels">
+              <span class="food-zh">${preset.zh}</span>
+              <span class="food-en">${preset.en}</span>
+            </span>
+          `;
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (btn.disabled) return;
+            if (side === 'left') state.leftTeamId = preset.id;
+            else state.rightTeamId = preset.id;
+            updateTeamDisplays();
+            renderTeamPickers();
+            playSynthTone(side === 'left' ? 587.33 : 659.25, 0.08, 'sine', 0.14);
+          });
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function updateStartInfoBar() {
+      const tr = t();
+      const modeText = state.mode === 'tap' ? tr.modeTap : tr.modeBuild;
+      const scopeText = state.scopeMaxUnit === 11 ? tr.scopeAllFull : getScopeShortText();
+      const targetText = state.targetScore === 0 ? tr.targetUnlimited : tr.targetScore(state.targetScore);
+      document.getElementById('start-info-bar').textContent = tr.infoBar(modeText, scopeText, targetText);
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      document.getElementById('brand-badge').textContent = tr.badge;
+      document.getElementById('mode-tap-btn').textContent = tr.modeTap;
+      document.getElementById('mode-build-btn').textContent = tr.modeBuild;
+      document.getElementById('scope-open-btn').textContent = tr.scopeBtn(getScopeShortText());
+      document.getElementById('pinyin-toggle-btn').textContent = state.showPinyin ? tr.pinyinOn : tr.pinyinOff;
+      document.getElementById('pinyin-toggle-btn').classList.toggle('active-on', state.showPinyin);
+      document.getElementById('bgm-toggle-btn').textContent = state.bgmEnabled ? tr.bgmOn : tr.bgmOff;
+      document.getElementById('bgm-toggle-btn').classList.toggle('active-on', state.bgmEnabled);
+      document.getElementById('lang-toggle-btn').textContent = tr.langBtn;
+      document.getElementById('reset-btn').textContent = tr.reset;
+      document.getElementById('fullscreen-btn').textContent =
+        document.fullscreenElement ? tr.exitFullscreen : tr.fullscreen;
+
+      document.getElementById('replay-btn').textContent = tr.replay;
+      document.getElementById('next-round-btn').textContent = tr.nextRound;
+      document.getElementById('picker-left-heading').textContent = tr.pickerLeft;
+      document.getElementById('picker-right-heading').textContent = tr.pickerRight;
+      document.getElementById('start-game-btn').textContent = tr.startGame;
+      document.getElementById('countdown-label').textContent = tr.getReady;
+      document.getElementById('play-again-btn').textContent = tr.playAgain;
+
+      document.getElementById('modal-title').textContent = tr.modalTitle;
+      document.getElementById('modal-close-btn').textContent = tr.modalClose;
+      document.getElementById('sec-scope-title').textContent = tr.secScope;
+      document.getElementById('sec-cards-title').textContent = tr.secCards;
+      document.getElementById('sec-target-title').textContent = tr.secTarget;
+
+      updateStartInfoBar();
+      updateCenterControlsUI();
+      if (state.phase === 'review' && state.lastRoundWinner) {
+        showZoneBanner(state.lastRoundWinner, 'win', tr.winBanner(getTeam(state.lastRoundWinner)));
+      }
+      if (state.mode === 'build' && (state.phase === 'active' || state.phase === 'review')) {
+        renderBuildSide('left');
+        renderBuildSide('right');
+      }
+    }
+
+    function updateCenterControlsUI() {
+      const tr = t();
+      const statusChip = document.getElementById('center-status-chip');
+      const replayBtn = document.getElementById('replay-btn');
+      const answerChip = document.getElementById('answer-chip');
+      const nextBtn = document.getElementById('next-round-btn');
+
+      statusChip.classList.add('hidden');
+      replayBtn.classList.add('hidden');
+      answerChip.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      if (state.phase === 'idle') {
+        statusChip.textContent = tr.readyChip;
+        statusChip.classList.remove('hidden');
+      } else if (state.phase === 'countdown') {
+        statusChip.textContent = tr.countdownChip;
+        statusChip.classList.remove('hidden');
+      } else if (state.phase === 'active') {
+        replayBtn.classList.remove('hidden');
+      } else if (state.phase === 'review') {
+        replayBtn.classList.remove('hidden');
+        if (state.target) {
+          const ansText = state.showPinyin
+            ? `${state.target.zhuyin} (${state.target.pinyin})`
+            : state.target.zhuyin;
+          answerChip.textContent = tr.answerPrefix(ansText);
+          answerChip.classList.remove('hidden');
+        }
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function clearZoneBanner(side) {
+      const el = document.getElementById(`${side}-banner`);
+      el.classList.add('hidden');
+      el.classList.remove('win', 'freeze');
+    }
+
+    function showZoneBanner(side, type, text) {
+      const el = document.getElementById(`${side}-banner`);
+      const pill = document.getElementById(`${side}-banner-pill`);
+      el.classList.remove('hidden', 'win', 'freeze');
+      el.classList.add(type);
+      pill.textContent = text;
+    }
+
+    // =========================================================================
+    // 6. Game Flow: Idle -> Countdown -> Active -> Review -> Victory
+    // =========================================================================
+    function clearTimers() {
+      if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
+      if (state.leftFreezeTimer) { clearTimeout(state.leftFreezeTimer); state.leftFreezeTimer = null; }
+      if (state.rightFreezeTimer) { clearTimeout(state.rightFreezeTimer); state.rightFreezeTimer = null; }
+    }
+
+    function enterIdleState() {
+      clearTimers();
+      stopSyllableAudio();
+      state.phase = 'idle';
+      state.leftScore = 0;
+      state.rightScore = 0;
+      state.target = null;
+      state.lastRoundWinner = null;
+      clearZoneBanner('left');
+      clearZoneBanner('right');
+
+      document.getElementById('arena-wrapper').classList.add('is-idle');
+      document.getElementById('start-overlay').classList.remove('hidden');
+      document.getElementById('countdown-overlay').classList.add('hidden');
+      document.getElementById('victory-overlay').classList.add('hidden');
+
+      updateScoresUI();
+      updateStartInfoBar();
+      updateCenterControlsUI();
+    }
+
+    function startCountdownAndRound() {
+      clearTimers();
+      stopSyllableAudio();
+      state.phase = 'countdown';
+      state.lastRoundWinner = null;
+      state.leftLockedUntil = 0;
+      state.rightLockedUntil = 0;
+      clearZoneBanner('left');
+      clearZoneBanner('right');
+
+      document.getElementById('arena-wrapper').classList.remove('is-idle');
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('victory-overlay').classList.add('hidden');
+
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-num');
+      overlay.classList.remove('hidden');
+      updateCenterControlsUI();
+
+      let count = 3;
+      const showNum = n => {
+        numEl.textContent = String(n);
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = '';
+        playCountdownBeep(false);
+      };
+
+      showNum(count);
+      state.countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          showNum(count);
+        } else {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+          overlay.classList.add('hidden');
+          playCountdownBeep(true);
+          beginActiveRound();
+        }
+      }, 850);
+    }
+
+    function beginActiveRound() {
+      state.phase = 'active';
+      const pool = getPool();
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.target && candidate.key === state.target.key) {
+        const others = pool.filter(it => it.key !== state.target.key);
+        candidate = others[Math.floor(Math.random() * others.length)];
+      }
+      state.target = candidate;
+      state.leftBuild = { i: '', m: '', f: '' };
+      state.rightBuild = { i: '', m: '', f: '' };
+
+      if (state.mode === 'tap') {
+        const needed = Math.min(state.cardCount, pool.length);
+        const distractors = shuffle(pool.filter(it => it.key !== candidate.key)).slice(0, needed - 1);
+        const baseSet = [candidate, ...distractors];
+        state.leftOptions = shuffle(baseSet);
+        state.rightOptions = shuffle(baseSet);
+
+        document.getElementById('left-tap-grid').classList.remove('hidden');
+        document.getElementById('right-tap-grid').classList.remove('hidden');
+        document.getElementById('left-build-panel').classList.add('hidden');
+        document.getElementById('right-build-panel').classList.add('hidden');
+
+        renderTapGrid('left');
+        renderTapGrid('right');
+      } else {
+        document.getElementById('left-tap-grid').classList.add('hidden');
+        document.getElementById('right-tap-grid').classList.add('hidden');
+        document.getElementById('left-build-panel').classList.remove('hidden');
+        document.getElementById('right-build-panel').classList.remove('hidden');
+
+        renderBuildSide('left');
+        renderBuildSide('right');
+      }
+
+      updateCenterControlsUI();
+      setTimeout(() => {
+        if (state.phase === 'active' && state.target) {
+          playSyllable(state.target.slug, state.target.zhuyin);
+        }
+      }, 180);
+    }
+
+    function triggerSideCooldown(side) {
+      const now = Date.now();
+      const until = now + 1200;
+      if (side === 'left') {
+        state.leftLockedUntil = until;
+        if (state.leftFreezeTimer) clearTimeout(state.leftFreezeTimer);
+        showZoneBanner('left', 'freeze', t().freezeBanner);
+        state.leftFreezeTimer = setTimeout(() => {
+          if (state.phase === 'active') clearZoneBanner('left');
+        }, 1200);
+      } else {
+        state.rightLockedUntil = until;
+        if (state.rightFreezeTimer) clearTimeout(state.rightFreezeTimer);
+        showZoneBanner('right', 'freeze', t().freezeBanner);
+        state.rightFreezeTimer = setTimeout(() => {
+          if (state.phase === 'active') clearZoneBanner('right');
+        }, 1200);
+      }
+    }
+
+    function handleRoundWin(side) {
+      if (state.phase !== 'active') return;
+      state.phase = 'review';
+      state.lastRoundWinner = side;
+
+      if (state.leftFreezeTimer) { clearTimeout(state.leftFreezeTimer); state.leftFreezeTimer = null; }
+      if (state.rightFreezeTimer) { clearTimeout(state.rightFreezeTimer); state.rightFreezeTimer = null; }
+      clearZoneBanner('left');
+      clearZoneBanner('right');
+
+      if (side === 'left') state.leftScore++;
+      else state.rightScore++;
+
+      updateScoresUI();
+      playSfx('correct');
+
+      const winTeam = getTeam(side);
+      showZoneBanner(side, 'win', t().winBanner(winTeam));
+
+      if (state.mode === 'tap') {
+        renderTapGrid('left');
+        renderTapGrid('right');
+      } else {
+        renderBuildSide('left');
+        renderBuildSide('right');
+      }
+
+      updateCenterControlsUI();
+
+      // Check Victory Condition
+      if (state.targetScore > 0 && (state.leftScore >= state.targetScore || state.rightScore >= state.targetScore)) {
+        setTimeout(() => {
+          if (state.phase === 'review') {
+            state.phase = 'victory';
+            document.getElementById('victory-title').textContent = t().victoryTitle(winTeam);
+            document.getElementById('victory-score').textContent = `${state.leftScore} : ${state.rightScore}`;
+            document.getElementById('victory-overlay').classList.remove('hidden');
+            playVictoryFanfare();
+          }
+        }, 900);
+      }
+    }
+
+    // =========================================================================
+    // 7. Mode 1: Tap Race Renderer & Pointer Handler
+    // =========================================================================
+    function renderTapGrid(side) {
+      const grid = document.getElementById(`${side}-tap-grid`);
+      grid.className = `tap-grid count-${state.cardCount}`;
+      grid.innerHTML = '';
+
+      const opts = side === 'left' ? state.leftOptions : state.rightOptions;
+      opts.forEach(opt => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tap-card';
+        card.innerHTML = buildZhuyinStackHTML(opt);
+
+        if (state.phase === 'review') {
+          card.disabled = true;
+          if (state.target && opt.key === state.target.key) {
+            card.classList.add('correct-card');
+          } else {
+            card.classList.add('dimmed-card');
+          }
+        }
+
+        card.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (state.phase !== 'active') return;
+          const lockUntil = side === 'left' ? state.leftLockedUntil : state.rightLockedUntil;
+          if (Date.now() < lockUntil) return;
+
+          if (state.target && opt.key === state.target.key) {
+            handleRoundWin(side);
+          } else {
+            card.classList.add('wrong-card');
+            setTimeout(() => card.classList.remove('wrong-card'), 450);
+            playSfx('incorrect');
+            triggerSideCooldown(side);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. Mode 2: Build Duel Renderer & Pointer Handler
+    // =========================================================================
+    function renderBuildSide(side) {
+      const panel = document.getElementById(`${side}-build-panel`);
+      const b = side === 'left' ? state.leftBuild : state.rightBuild;
+      const key = `${b.i}|${b.m}|${b.f}`;
+      const matched = VALID_MAP.get(key);
+      const hasAny = Boolean(b.i || b.m || b.f);
+      const isReview = state.phase === 'review';
+      const tr = t();
+
+      panel.innerHTML = '';
+
+      // Top Stage Row
+      const stageRow = document.createElement('div');
+      stageRow.className = 'duel-stage-row';
+
+      const preview = document.createElement('div');
+      preview.className = 'duel-preview';
+      if (isReview && state.lastRoundWinner === side) {
+        preview.classList.add('correct-card');
+      }
+
+      if (hasAny) {
+        preview.innerHTML = buildZhuyinStackHTML({
+          i: b.i, m: b.m, f: b.f,
+          pinyin: matched ? matched.pinyin : ''
+        });
+      } else {
+        preview.innerHTML = `<span class="duel-placeholder">${tr.buildPlaceholder}</span>`;
+      }
+
+      const btnCol = document.createElement('div');
+      btnCol.className = 'duel-stage-btns';
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'duel-clear-btn';
+      clearBtn.textContent = tr.clear;
+      clearBtn.disabled = !hasAny || isReview;
+      clearBtn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (state.phase !== 'active') return;
+        const lockUntil = side === 'left' ? state.leftLockedUntil : state.rightLockedUntil;
+        if (Date.now() < lockUntil) return;
+        b.i = ''; b.m = ''; b.f = '';
+        renderBuildSide(side);
+      });
+
+      const subBtn = document.createElement('button');
+      subBtn.type = 'button';
+      subBtn.className = 'duel-submit-btn';
+      subBtn.textContent = tr.submit;
+      subBtn.disabled = !matched || isReview;
+      subBtn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (state.phase !== 'active' || !matched) return;
+        const lockUntil = side === 'left' ? state.leftLockedUntil : state.rightLockedUntil;
+        if (Date.now() < lockUntil) return;
+
+        if (state.target && key === state.target.key) {
+          handleRoundWin(side);
+        } else {
+          preview.classList.add('wrong-card');
+          setTimeout(() => preview.classList.remove('wrong-card'), 450);
+          playSfx('incorrect');
+          triggerSideCooldown(side);
+        }
+      });
+
+      btnCol.appendChild(clearBtn);
+      btnCol.appendChild(subBtn);
+      stageRow.appendChild(preview);
+      stageRow.appendChild(btnCol);
+      panel.appendChild(stageRow);
+
+      // Keypad
+      const keypad = document.createElement('div');
+      keypad.className = 'duel-keypad';
+
+      const addKbGroup = (cls, list, slot) => {
+        const grp = document.createElement('div');
+        grp.className = `duel-kb-group ${cls}`;
+        list.forEach(sym => {
+          const kBtn = document.createElement('button');
+          kBtn.type = 'button';
+          kBtn.className = 'duel-key' + (b[slot] === sym ? ' active' : '');
+          kBtn.textContent = sym;
+          const unlocked = (SYMBOL_UNIT[sym] || 1) <= state.scopeMaxUnit;
+          kBtn.disabled = !unlocked || isReview;
+          kBtn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (state.phase !== 'active' || !unlocked) return;
+            const lockUntil = side === 'left' ? state.leftLockedUntil : state.rightLockedUntil;
+            if (Date.now() < lockUntil) return;
+            b[slot] = b[slot] === sym ? '' : sym;
+            renderBuildSide(side);
+          });
+          grp.appendChild(kBtn);
+        });
+        keypad.appendChild(grp);
+      };
+
+      addKbGroup('duel-kb-init', INITIALS, 'i');
+      addKbGroup('duel-kb-med', MEDIALS, 'm');
+      addKbGroup('duel-kb-fin', FINALS, 'f');
+      panel.appendChild(keypad);
+    }
+
+    // =========================================================================
+    // 9. Settings Modal
+    // =========================================================================
+    function renderSettingsModal() {
+      const tr = t();
+      const scopeWrap = document.getElementById('modal-scope-chips');
+      scopeWrap.innerHTML = '';
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'opt-chip' + (state.scopeMaxUnit === 11 ? ' active' : '');
+      allChip.textContent = tr.scopeAllFull;
+      allChip.addEventListener('click', () => {
+        state.scopeMaxUnit = 11;
+        renderSettingsModal();
+        applyLanguage();
+        enterIdleState();
+      });
+      scopeWrap.appendChild(allChip);
+
+      UNITS.forEach(u => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'opt-chip' + (state.scopeMaxUnit < 11 && u.id <= state.scopeMaxUnit ? ' active' : '');
+        chip.textContent = u.label;
+        chip.addEventListener('click', () => {
+          state.scopeMaxUnit = u.id;
+          renderSettingsModal();
+          applyLanguage();
+          enterIdleState();
+        });
+        scopeWrap.appendChild(chip);
+      });
+
+      const cardsWrap = document.getElementById('modal-cards-chips');
+      cardsWrap.innerHTML = '';
+      [4, 6, 9].forEach(n => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'opt-chip' + (state.cardCount === n ? ' active' : '');
+        chip.textContent = tr.cardsUnit(n);
+        chip.addEventListener('click', () => {
+          state.cardCount = n;
+          renderSettingsModal();
+          enterIdleState();
+        });
+        cardsWrap.appendChild(chip);
+      });
+
+      const targetWrap = document.getElementById('modal-target-chips');
+      targetWrap.innerHTML = '';
+      [5, 10, 15, 0].forEach(n => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'opt-chip' + (state.targetScore === n ? ' active' : '');
+        chip.textContent = n === 0 ? tr.targetUnlimited : tr.targetScore(n);
+        chip.addEventListener('click', () => {
+          state.targetScore = n;
+          renderSettingsModal();
+          updateStartInfoBar();
+        });
+        targetWrap.appendChild(chip);
+      });
+    }
+
+    // =========================================================================
+    // 10. Event Listeners & Auto-Unlock BGM
+    // =========================================================================
+    document.getElementById('mode-tap-btn').addEventListener('click', () => {
+      if (state.mode === 'tap') return;
+      state.mode = 'tap';
+      document.getElementById('mode-tap-btn').classList.add('active');
+      document.getElementById('mode-build-btn').classList.remove('active');
+      enterIdleState();
+    });
+
+    document.getElementById('mode-build-btn').addEventListener('click', () => {
+      if (state.mode === 'build') return;
+      state.mode = 'build';
+      document.getElementById('mode-build-btn').classList.add('active');
+      document.getElementById('mode-tap-btn').classList.remove('active');
+      enterIdleState();
+    });
+
+    document.getElementById('scope-open-btn').addEventListener('click', () => {
+      renderSettingsModal();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('modal-close-btn').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+    });
+
+    document.getElementById('settings-modal').addEventListener('click', e => {
+      if (e.target.id === 'settings-modal') {
+        document.getElementById('settings-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('pinyin-toggle-btn').addEventListener('click', () => {
+      state.showPinyin = !state.showPinyin;
+      applyLanguage();
+      if (state.phase === 'active' || state.phase === 'review') {
+        if (state.mode === 'tap') {
+          renderTapGrid('left');
+          renderTapGrid('right');
+        } else {
+          renderBuildSide('left');
+          renderBuildSide('right');
+        }
+      }
+    });
+
+    document.getElementById('bgm-toggle-btn').addEventListener('click', () => {
+      state.bgmEnabled = !state.bgmEnabled;
+      if (state.bgmEnabled) {
+        unlockAndStartBgm();
+      } else {
+        stopBgm();
+      }
+      applyLanguage();
+    });
+
+    document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      applyLanguage();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', enterIdleState);
+
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', applyLanguage);
+
+    document.getElementById('start-game-btn').addEventListener('click', () => {
+      unlockAndStartBgm();
+      startCountdownAndRound();
+    });
+
+    document.getElementById('play-again-btn').addEventListener('click', enterIdleState);
+
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      if (state.target) playSyllable(state.target.slug, state.target.zhuyin);
+    });
+
+    document.getElementById('next-round-btn').addEventListener('click', startCountdownAndRound);
+
+    // Unlock audio context and start BGM on first interaction anywhere
+    function handleFirstAudioGesture() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const onUnlocked = () => {
+        if (ctx.state === 'running') {
+          if (state.bgmEnabled) startBgm();
+          document.removeEventListener('pointerdown', handleFirstAudioGesture, true);
+          document.removeEventListener('click', handleFirstAudioGesture, true);
+          document.removeEventListener('touchstart', handleFirstAudioGesture, true);
+          document.removeEventListener('keydown', handleFirstAudioGesture, true);
+        }
+      };
+      if (ctx.state === 'running') {
+        onUnlocked();
+      } else {
+        ctx.resume().then(onUnlocked).catch(() => {});
+      }
+    }
+
+    document.addEventListener('pointerdown', handleFirstAudioGesture, true);
+    document.addEventListener('click', handleFirstAudioGesture, true);
+    document.addEventListener('touchstart', handleFirstAudioGesture, true);
+    document.addEventListener('keydown', handleFirstAudioGesture, true);
+
+    // Initialize
+    updateTeamDisplays();
+    renderTeamPickers();
+    applyLanguage();
+    updateScoresUI();
+    enterIdleState();
+    unlockAndStartBgm();
+  </script>
+</body>
+</html>
