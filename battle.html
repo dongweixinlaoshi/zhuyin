@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -284,6 +284,41 @@
       background: linear-gradient(135deg, #0284c7, #1d4ed8);
       border: 1.5px solid #7dd3fc;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .score-control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-adj-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(30, 41, 75, 0.9);
+      color: #fef3c7;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .score-adj-btn:hover {
+      background: rgba(51, 65, 110, 0.98);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .score-adj-btn:active {
+      transform: scale(0.9);
     }
 
     .center-controls {
@@ -788,7 +823,7 @@
     }
 
     .picker-heading {
-      font-size: clamp(14px, 1.5vw, 17px);
+      font-size: clamp(16px, 2vw, 21px);
       font-weight: 900;
       text-align: center;
       letter-spacing: 0.03em;
@@ -813,10 +848,10 @@
       border: 2px solid rgba(251, 191, 36, 0.35);
       background: var(--card-ivory);
       color: #1e293b;
-      padding: 6px 14px;
+      padding: 8px 18px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       cursor: pointer;
       touch-action: manipulation;
       box-shadow: 0 3px 0 rgba(180, 83, 9, 0.25);
@@ -828,7 +863,7 @@
     }
 
     .food-option-btn .food-emoji {
-      font-size: clamp(20px, 2.8vh, 28px);
+      font-size: clamp(28px, 4vh, 40px);
       line-height: 1;
       flex-shrink: 0;
     }
@@ -836,19 +871,19 @@
     .food-option-btn .food-labels {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
       text-align: left;
     }
 
     .food-option-btn .food-zh {
-      font-size: clamp(15px, 2vh, 20px);
+      font-size: clamp(20px, 3vh, 28px);
       font-weight: 900;
       color: #0f172a;
     }
 
     .food-option-btn .food-en {
-      font-size: clamp(11px, 1.4vh, 14px);
+      font-size: clamp(14px, 1.9vh, 19px);
       font-weight: 700;
       color: #78350f;
     }
@@ -1132,18 +1167,26 @@
             <span class="team-name-zh" id="left-name-zh">🧈 臭豆腐隊</span>
             <span class="team-name-en" id="left-name-en">Team Stinky Tofu</span>
           </div>
-          <span class="team-score-badge left" id="left-score">0</span>
+          <div class="score-control-group">
+            <button type="button" class="score-adj-btn" id="left-minus-btn" aria-label="Decrease left score">−</button>
+            <span class="team-score-badge left" id="left-score">0</span>
+            <button type="button" class="score-adj-btn" id="left-plus-btn" aria-label="Increase left score">+</button>
+          </div>
         </div>
 
         <div class="center-controls">
-          <span class="status-chip" id="center-status-chip">準備就緒</span>
-          <button type="button" class="center-pill btn-replay hidden" id="replay-btn">🔊 重聽題目</button>
-          <span class="answer-chip hidden" id="answer-chip">答案：ㄅㄚ</span>
-          <button type="button" class="center-pill btn-next hidden" id="next-round-btn">下一題 ➔</button>
+          <span class="status-chip" id="center-status-chip">Ready</span>
+          <button type="button" class="center-pill btn-replay hidden" id="replay-btn">🔊 Replay</button>
+          <span class="answer-chip hidden" id="answer-chip">Answer: ㄅㄚ</span>
+          <button type="button" class="center-pill btn-next hidden" id="next-round-btn">Next ➔</button>
         </div>
 
         <div class="team-box right">
-          <span class="team-score-badge right" id="right-score">0</span>
+          <div class="score-control-group">
+            <button type="button" class="score-adj-btn" id="right-minus-btn" aria-label="Decrease right score">−</button>
+            <span class="team-score-badge right" id="right-score">0</span>
+            <button type="button" class="score-adj-btn" id="right-plus-btn" aria-label="Increase right score">+</button>
+          </div>
           <div class="team-meta">
             <span class="team-name-zh" id="right-name-zh">🧋 珍珠奶茶隊</span>
             <span class="team-name-en" id="right-name-en">Team Boba Milk Tea</span>
@@ -1442,7 +1485,7 @@
     // 3. State
     // =========================================================================
     const state = {
-      lang: 'zh',
+      lang: 'en',
       mode: 'tap',         // 'tap' | 'build'
       phase: 'idle',       // 'idle' | 'countdown' | 'active' | 'review' | 'victory'
       scopeMaxUnit: 11,
@@ -2382,6 +2425,21 @@
     });
 
     document.getElementById('next-round-btn').addEventListener('click', startCountdownAndRound);
+
+    function adjustScore(side, delta) {
+      if (side === 'left') {
+        state.leftScore = Math.max(0, state.leftScore + delta);
+      } else {
+        state.rightScore = Math.max(0, state.rightScore + delta);
+      }
+      updateScoresUI();
+      playSynthTone(delta > 0 ? 660 : 330, 0.07, 'sine', 0.12);
+    }
+
+    document.getElementById('left-minus-btn').addEventListener('click', () => adjustScore('left', -1));
+    document.getElementById('left-plus-btn').addEventListener('click', () => adjustScore('left', 1));
+    document.getElementById('right-minus-btn').addEventListener('click', () => adjustScore('right', -1));
+    document.getElementById('right-plus-btn').addEventListener('click', () => adjustScore('right', 1));
 
     // Unlock audio context and start BGM on first interaction anywhere
     function handleFirstAudioGesture() {
